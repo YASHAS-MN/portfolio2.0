@@ -615,3 +615,10 @@ body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .polymath-link { animation: none; transition: none; }
 }
+
+/* Informational callouts share the HUD positioning but are not links. */
+.portrait-fact { cursor: default; pointer-events: none; }
+.portrait-fact:hover { outline: none; color: #ede9f5; text-shadow: none; }
+#engineering-portrait-disciplines .portrait-fact { font-size: 11px; }
+@media (min-width: 1024px) { #engineering-portrait-disciplines .portrait-fact { font-size: 3.1cqw; } }
+#skills, #projects { scroll-margin-top: 70px; }

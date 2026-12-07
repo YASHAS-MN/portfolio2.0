@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ExternalLink } from "lucide-react";
 import { Project } from "@/data/projects";
+import ProjectMark from "./ProjectMark";
 
 function TagPill({ tag }: { tag: string }) {
   return (
@@ -65,12 +66,15 @@ export function CollapsedCard({ project, index, onExpand }: CollapsedCardProps) 
 
       {/* Collapsed: ONLY title + one-line tagline */}
       <div className="flex flex-col flex-1 gap-3">
-        <h3
-          className="font-light uppercase tracking-[0.07em] text-[#ede9f5] group-hover:text-[#8b5cf6] transition-colors duration-200"
-          style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.1rem, 2vw, 1.4rem)" }}
-        >
-          {project.title}
-        </h3>
+        <div className="flex items-center justify-between gap-3">
+          <h3
+            className="min-w-0 break-words font-light uppercase tracking-[0.07em] text-[#ede9f5] group-hover:text-[#8b5cf6] transition-colors duration-200"
+            style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.1rem, 2vw, 1.4rem)" }}
+          >
+            {project.title}
+          </h3>
+          <ProjectMark id={project.id} className="text-[#c4b5fd]/80 group-hover:text-[#c4b5fd] transition-colors" />
+        </div>
 
         <p style={{ fontSize: "15px", lineHeight: 1.6, color: "#8f83a3" }}>
           {project.tagline}
@@ -147,12 +151,15 @@ export function ExpandedCard({ project, onClose }: ExpandedCardProps) {
       </div>
 
       {/* Title + tagline — always visible (part of collapsed→expanded morph) */}
-      <h3
-        className="font-light uppercase tracking-[0.07em] text-[#ede9f5] mb-2"
-        style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.4rem, 3vw, 2rem)" }}
-      >
-        {project.title}
-      </h3>
+      <div className="mb-2 flex items-center gap-4">
+        <ProjectMark id={project.id} className="text-[#c4b5fd] !h-8 !w-8" />
+        <h3
+          className="min-w-0 break-words font-light uppercase tracking-[0.07em] text-[#ede9f5]"
+          style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.4rem, 3vw, 2rem)" }}
+        >
+          {project.title}
+        </h3>
+      </div>
       <p style={{ fontSize: "15px", lineHeight: 1.6, color: "#8f83a3", marginBottom: "1.25rem" }}>
         {project.tagline}
       </p>

@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
-import DisciplinePage from "@/components/DisciplinePage";
+import EngineeringIntro from "@/components/engineering/EngineeringIntro";
+import SkillsSection from "@/components/SkillsSection";
+import ProjectsSection from "@/components/ProjectsSection";
 
 export const metadata: Metadata = { title: "Engineering — Yashas M N" };
 
 export default function Page() {
-  return <DisciplinePage title="Engineering" engineering />;
+  return (
+    <main className="min-h-screen">
+      <EngineeringIntro />
+      <SkillsSection />
+      <ProjectsSection />
+    </main>
+  );
 }
