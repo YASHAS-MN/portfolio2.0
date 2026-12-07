@@ -25,8 +25,8 @@ export const POLYMATH: Attribute[] = [
   { id: "engineering", text: "ENGINEERING", anchor: [450, 95], elbow: [600, 45], end: [650, 45], side: "right" },
   { id: "cinema", text: "CINEMA", anchor: [318, 300], elbow: [250, 220], end: [200, 220], side: "left" },
   // shoulders
-  { id: "artist", text: "ARTIST", anchor: [931, 614], elbow: [1010, 540], end: [1050, 540], side: "right" },
-  { id: "designer", text: "DESIGNER", anchor: [193, 614], elbow: [120, 540], end: [70, 540], side: "left" },
+  { id: "artist", text: "ARTIST", anchor: [850, 652], elbow: [980, 540], end: [1020, 540], side: "right" },
+  { id: "designer", text: "DESIGNER", anchor: [305, 652], elbow: [150, 540], end: [95, 540], side: "left" },
   // chest
   { id: "music", text: "MUSIC", anchor: [660, 760], elbow: [745, 830], end: [800, 830], side: "right" },
   // hands
@@ -37,15 +37,11 @@ export const POLYMATH: Attribute[] = [
 const EDGE_FADE =
   "linear-gradient(to bottom, #000 78%, transparent 99%), linear-gradient(to right, #000 90%, transparent 100%), linear-gradient(to right, transparent 0%, #000 7%), linear-gradient(to bottom, transparent 0%, #000 3%)";
 
-const RIM_MASK =
-  "linear-gradient(to bottom, transparent 0%, #000 7%, #000 30%, transparent 52%)";
-
 const seg = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 function Hud() {
   return (
     <motion.g
-      filter="url(#hud-glow)"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -59,29 +55,29 @@ function Hud() {
         return (
           <g key={item.id}>
             <motion.circle
-              cx={item.anchor[0]} cy={item.anchor[1]} fill="#c4b5fd"
-              initial={{ r: 0 }} animate={{ r: 8 }} transition={{ delay: d, duration: 0.18 }}
+              cx={item.anchor[0]} cy={item.anchor[1]} fill="#f4efff"
+              initial={{ r: 0 }} animate={{ r: 6 }} transition={{ delay: d, duration: 0.18 }}
             />
             <motion.circle
-              cx={item.anchor[0]} cy={item.anchor[1]} fill="none" stroke="#a78bfa" strokeWidth="2"
-              initial={{ r: 8, opacity: 0.9 }} animate={{ r: 26, opacity: 0 }}
-              transition={{ delay: d + 0.1, duration: 1.1, repeat: Infinity, ease: "easeOut" }}
+              cx={item.anchor[0]} cy={item.anchor[1]} fill="none" stroke="#c7b6ee" strokeWidth="2"
+              initial={{ r: 8, opacity: 0 }} animate={{ r: 14, opacity: 0.85 }}
+              transition={{ delay: d + 0.1, duration: 0.25, ease: "easeOut" }}
             />
             <motion.line
               x1={item.anchor[0]} y1={item.anchor[1]} x2={item.elbow[0]} y2={item.elbow[1]}
-              stroke="#a78bfa" strokeWidth="3" strokeDasharray={s1}
+              stroke="#c7b6ee" strokeWidth="2.5" strokeDasharray={s1}
               initial={{ strokeDashoffset: s1 }} animate={{ strokeDashoffset: 0 }}
               transition={{ delay: d + 0.05, duration: 0.22, ease: "easeOut" }}
             />
             <motion.line
               x1={item.elbow[0]} y1={item.elbow[1]} x2={item.end[0]} y2={item.end[1]}
-              stroke="#a78bfa" strokeWidth="3" strokeDasharray={s2}
+              stroke="#c7b6ee" strokeWidth="2.5" strokeDasharray={s2}
               initial={{ strokeDashoffset: s2 }} animate={{ strokeDashoffset: 0 }}
               transition={{ delay: d + 0.26, duration: 0.25, ease: "easeOut" }}
             />
             <motion.line
-              x1={item.end[0]} y1={item.end[1] - 16} x2={item.end[0]} y2={item.end[1] + 16}
-              stroke="#ede9f5" strokeWidth="3"
+              x1={item.end[0]} y1={item.end[1] - 10} x2={item.end[0]} y2={item.end[1] + 10}
+              stroke="#ede9f5" strokeWidth="2.5"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: d + 0.5, duration: 0.1 }}
             />
             <motion.text
@@ -90,15 +86,15 @@ function Hud() {
               textAnchor={right ? "start" : "end"}
               dominantBaseline="middle"
               fill="#ede9f5"
-              fontSize={42}
-              fontWeight={600}
-              fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              letterSpacing="0.05em"
+              fontSize={36}
+              fontWeight={500}
+              fontFamily="var(--font-space-grotesk), sans-serif"
+              letterSpacing="0.015em"
               initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 1, 0.35, 1, 0.8, 1] }}
-              transition={{ delay: d + 0.55, duration: 0.45 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: d + 0.42, duration: 0.3 }}
             >
-              {item.text}
+              {item.text.charAt(0) + item.text.slice(1).toLowerCase()}
             </motion.text>
           </g>
         );
@@ -187,7 +183,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
   };
 
   return (
-    <div className="relative w-[min(90vw,520px)]" style={{ overflow: "visible" }}>
+    <div className="relative w-[min(76vw,520px)] lg:w-[min(90vw,520px)]" style={{ overflow: "visible" }}>
       <div
         className="glow-blob"
         style={{ width: "500px", height: "500px", bottom: "-60px", left: "50%", transform: "translateX(-50%)", background: "radial-gradient(circle,rgba(139,92,246,0.22) 0%,transparent 60%)", zIndex: 0 }}
@@ -202,7 +198,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
         aria-label="Show the disciplines behind the engineering: engineering, artist, designer, music, editing, cinema, gaming"
         className="about-photo-stage relative z-10 w-full max-w-[520px] cursor-pointer outline-none"
         style={{ overflow: "visible", transformOrigin: "center center" }}
-        animate={{ scale: active ? 1.04 : 1 }}
+        animate={{ scale: active ? 1.015 : 1 }}
         transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         onPointerDown={(e) => { pointerType.current = e.pointerType; }}
         onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }}
@@ -219,27 +215,6 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
           className="relative"
           style={{ aspectRatio: `${IMG_W} / ${IMG_H}` }}
         >
-          {/* thin rim light behind the photo; only around the head and shoulders */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              opacity: active ? 1 : 0,
-              transition: "opacity 0.4s ease",
-              WebkitMaskImage: RIM_MASK,
-              maskImage: RIM_MASK,
-            }}
-          >
-            <Image
-              src="/yashas-about-transparent.png"
-              alt=""
-              width={IMG_W}
-              height={IMG_H}
-              sizes="(min-width: 1024px) 520px, 90vw"
-              className="h-auto w-full object-contain"
-              style={{ filter: "drop-shadow(0 0 1.5px rgba(205,190,255,0.85)) drop-shadow(0 0 7px rgba(139,92,246,0.4))" }}
-            />
-          </div>
           <div
             className="absolute inset-0"
             style={{
@@ -297,15 +272,6 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
             overflow="visible"
             aria-hidden="true"
           >
-            <defs>
-              <filter id="hud-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
             <AnimatePresence>{active && <Hud />}</AnimatePresence>
           </svg>
         </div>
