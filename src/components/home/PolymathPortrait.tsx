@@ -23,7 +23,7 @@ interface Attribute {
 export const POLYMATH: Attribute[] = [
   // head
   { id: "engineering", text: "ENGINEERING", anchor: [450, 95], elbow: [600, 45], end: [650, 45], side: "right" },
-  { id: "cinema", text: "CINEMA", anchor: [436, 221], elbow: [350, 150], end: [300, 150], side: "left" },
+  { id: "cinema", text: "CINEMA", anchor: [318, 300], elbow: [250, 220], end: [200, 220], side: "left" },
   // shoulders
   { id: "artist", text: "ARTIST", anchor: [931, 614], elbow: [1010, 540], end: [1050, 540], side: "right" },
   { id: "designer", text: "DESIGNER", anchor: [193, 614], elbow: [120, 540], end: [70, 540], side: "left" },
@@ -33,6 +33,9 @@ export const POLYMATH: Attribute[] = [
   { id: "editing", text: "EDITING", anchor: [145, 1293], elbow: [110, 1200], end: [60, 1200], side: "left" },
   { id: "gaming", text: "GAMING", anchor: [938, 1305], elbow: [1000, 1210], end: [1040, 1210], side: "right" },
 ];
+
+const EDGE_FADE =
+  "linear-gradient(to bottom, #000 78%, transparent 99%), linear-gradient(to right, #000 90%, transparent 100%), linear-gradient(to right, transparent 0%, #000 7%), linear-gradient(to bottom, transparent 0%, #000 3%)";
 
 const seg = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
@@ -216,10 +219,19 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
           <div
             className="absolute inset-0"
             style={{
-              WebkitMaskImage: "linear-gradient(to bottom, #000 78%, transparent 99%), linear-gradient(to right, #000 90%, transparent 100%)",
-              WebkitMaskComposite: "source-in",
-              maskImage: "linear-gradient(to bottom, #000 78%, transparent 99%), linear-gradient(to right, #000 90%, transparent 100%)",
-              maskComposite: "intersect",
+              filter: active
+                ? "drop-shadow(0 0 3px rgba(167,139,250,0.9)) drop-shadow(0 0 14px rgba(139,92,246,0.65)) drop-shadow(0 0 34px rgba(139,92,246,0.35))"
+                : "drop-shadow(0 0 0 rgba(139,92,246,0))",
+              transition: "filter 0.4s ease",
+            }}
+          >
+          <div
+            className="absolute inset-0"
+            style={{
+              WebkitMaskImage: EDGE_FADE,
+              WebkitMaskComposite: "source-in, source-in, source-in",
+              maskImage: EDGE_FADE,
+              maskComposite: "intersect, intersect, intersect",
             }}
           >
           <Image
@@ -230,8 +242,8 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
             height={IMG_H}
             sizes="(min-width: 1024px) 520px, 90vw"
             onLoad={() => setImgReady(true)}
-            className="h-auto w-full object-contain drop-shadow-2xl transition-opacity duration-500"
-            style={{ opacity: done ? 1 : 0 }}
+            className="h-auto w-full object-contain"
+            style={{ opacity: done ? 1 : 0, transition: "opacity 0.5s ease" }}
           />
 
           {!done && (
@@ -261,6 +273,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
             />
           )}
 
+          </div>
           </div>
 
           <svg

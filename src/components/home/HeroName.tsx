@@ -111,11 +111,19 @@ export default function HeroName() {
       <div
         ref={stageRef}
         className="scanlines sticky top-0 h-svh overflow-hidden"
-        style={{
-          touchAction: "pan-y",
-          background: "radial-gradient(ellipse 80% 55% at 50% 52%, rgba(76,29,149,0.30) 0%, rgba(0,0,0,0) 70%), #000",
-        }}
+        style={{ touchAction: "pan-y", background: "#000" }}
       >
+        {/* soft violet orb: bright at the centre, falling off to black */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(circle min(78vw, 88vh) at 50% 50%, rgba(139,92,246,0.55) 0%, rgba(109,40,217,0.38) 22%, rgba(76,29,149,0.20) 48%, rgba(40,12,90,0.07) 72%, rgba(0,0,0,0) 100%)",
+            filter: "blur(28px)",
+            opacity: "calc(1 - var(--p, 0) * 0.7)",
+          }}
+        />
         <h1
           ref={probeRef}
           className={showText ? "hero-fallback-name" : "sr-only"}
