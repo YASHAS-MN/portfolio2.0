@@ -622,3 +622,7 @@ body { overflow-x: clip; }
 #engineering-portrait-disciplines .portrait-fact { font-size: 11px; }
 @media (min-width: 1024px) { #engineering-portrait-disciplines .portrait-fact { font-size: 3.1cqw; } }
 #skills, #projects { scroll-margin-top: 70px; }
+
+/* Artist portrait facts mirror the Engineering HUD; no new animation system. */
+#artist-portrait-disciplines .portrait-fact { font-size: 11px; }
+@media (min-width: 1024px) { #artist-portrait-disciplines .portrait-fact { font-size: 3.1cqw; } }
