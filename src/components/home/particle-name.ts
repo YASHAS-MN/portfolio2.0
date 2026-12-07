@@ -42,6 +42,18 @@ const smooth = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+// Flat-top regular hexagon with circumradius R: inside when hexDist < R.
+const hexDist = (dx: number, dy: number) => Math.max(Math.abs(dy) * 1.1547, Math.abs(dx) + Math.abs(dy) * 0.57735);
+function hexPath(c: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  c.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const ang = (Math.PI / 3) * k;
+    const px = cx + Math.cos(ang) * r;
+    const py = cy + Math.sin(ang) * r;
+    if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+  }
+  c.closePath();
+}
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 interface Particles {
@@ -55,6 +67,8 @@ interface Particles {
   scx: Float32Array; scy: Float32Array; // scroll scatter vector
   r: Float32Array; // radius
   tone: Uint8Array; // 0 white, 1 lavender, 2 violet
+  ph: Float32Array; // drift phase
+  ha: Float32Array; // hover activation 0..1
 }
 
 export function createParticleName(opts: ParticleNameOptions): ParticleNameHandle | null {
@@ -66,12 +80,10 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
   const fillC = mk();
   const strokeC = mk();
   const layerF = mk();
-  const layerS = mk();
   const fctx = fillC.getContext("2d");
   const sctx = strokeC.getContext("2d");
   const lf = layerF.getContext("2d");
-  const ls = layerS.getContext("2d");
-  if (!fctx || !sctx || !lf || !ls) return null;
+  if (!fctx || !sctx || !lf) return null;
 
   let W = 0;
   let H = 0;
@@ -109,7 +121,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     W = Math.max(2, Math.round(canvas.clientWidth * dpr));
     H = Math.max(2, Math.round(canvas.clientHeight * dpr));
-    for (const c of [canvas, fillC, strokeC, layerF, layerS]) { c.width = W; c.height = H; }
+    for (const c of [canvas, fillC, strokeC, layerF]) { c.width = W; c.height = H; }
 
     const narrow = W / H < 0.95;
     const words = opts.text.split(" ");
@@ -152,15 +164,13 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
             c.fillStyle = "#fff";
             c.fillText(ch, x, y);
           } else {
-            c.shadowColor = "rgba(139,92,246,0.7)";
-            c.shadowBlur = 36 * dpr;
-            c.fillStyle = "#e9e0ff";
+            const top = firstY - capH / 2;
+            const bottom = firstY + (lines.length - 1) * lineGap + capH / 2;
+            const g = c.createLinearGradient(0, top, 0, bottom);
+            g.addColorStop(0, "#cbbcf7");
+            g.addColorStop(1, "#9272ee");
+            c.fillStyle = g;
             c.fillText(ch, x, y);
-            c.shadowBlur = 10 * dpr;
-            c.shadowColor = "rgba(196,181,253,0.8)";
-            c.fillStyle = "#faf7ff";
-            c.fillText(ch, x, y);
-            c.shadowBlur = 0;
           }
           x += c.measureText(ch).width + size * LETTER_SPACING;
         }
@@ -189,7 +199,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     const f = () => new Float32Array(n);
     P = {
       n, hx: f(), hy: f(), x: f(), y: f(), vx: f(), vy: f(), stx: f(), sty: f(),
-      dl: f(), curl: f(), scx: f(), scy: f(), r: f(), tone: new Uint8Array(n),
+      dl: f(), curl: f(), scx: f(), scy: f(), r: f(), tone: new Uint8Array(n), ph: f(), ha: f(),
     };
     for (let i = 0; i < n; i++) {
       const hx = pts[i * 2];
@@ -203,6 +213,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       P.scx[i] = (Math.random() - 0.5) * 520 * dpr;
       P.scy[i] = -(80 + Math.random() * 420) * dpr;
       P.r[i] = (0.9 + Math.random() * 1.5) * dpr;
+      P.ph[i] = Math.random() * 6.28;
       P.tone[i] = Math.random() < 0.5 ? 0 : Math.random() < 0.6 ? 1 : 2;
     }
     const link = 70 * dpr;
@@ -304,8 +315,6 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     const { n, hx, hy, x, y, vx, vy } = P;
     const active: number[] = [];
     const damp = Math.pow(0.9, f);
-    const pushR = holeR * 1.2;
-    const pushR2 = pushR * pushR;
     const sc2 = sc * sc;
 
     for (let i = 0; i < n; i++) {
@@ -318,24 +327,19 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         vx[i] = vy[i] = 0;
         continue;
       }
-      const tx = hx[i] + P.scx[i] * sc2;
-      const ty = hy[i] + P.scy[i] * sc2;
-      let ax = (tx - x[i]) * 0.012;
-      let ay = (ty - y[i]) * 0.012;
+      let inHex = 0;
       if (holeR > 0) {
-        const dx = x[i] - ptr.mx;
-        const dy = y[i] - ptr.my;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < pushR2) {
-          const d = Math.sqrt(d2) + 0.001;
-          const k = 1 - d / pushR;
-          const s = k * k * 1.5 * dpr;
-          ax += (dx / d) * s + (-dy / d) * s * 0.55;
-          ay += (dy / d) * s + (dx / d) * s * 0.55;
-          ax += Math.sin(time * 2.3 + i) * 0.05 * k * dpr;
-          ay += Math.cos(time * 1.9 + i * 1.7) * 0.05 * k * dpr;
-        }
+        const dx = hx[i] - ptr.mx;
+        const dy = hy[i] - ptr.my;
+        if (hexDist(dx, dy) < holeR * 0.96) inHex = 1;
       }
+      P.ha[i] += (inHex - P.ha[i]) * Math.min(1, (inHex ? 0.18 : 0.08) * f);
+      const ha = P.ha[i];
+      const amp = 9 * dpr;
+      const tx = hx[i] + P.scx[i] * sc2 + Math.sin(time * 0.9 + P.ph[i] * 3.1) * amp * ha;
+      const ty = hy[i] + P.scy[i] * sc2 + Math.cos(time * 0.7 + P.ph[i] * 2.3) * amp * ha;
+      const ax = (tx - x[i]) * 0.03;
+      const ay = (ty - y[i]) * 0.03;
       vx[i] = (vx[i] + ax * f) * damp;
       vy[i] = (vy[i] + ay * f) * damp;
       x[i] += vx[i] * f;
@@ -376,40 +380,26 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         lf!.fillRect(0, 0, W, H);
       }
       if (holeR > 0) {
-        const g = lf!.createRadialGradient(ptr.mx, ptr.my, holeR * 0.5, ptr.mx, ptr.my, holeR);
-        g.addColorStop(0, "rgba(0,0,0,1)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
         lf!.globalCompositeOperation = "destination-out";
-        lf!.fillStyle = g;
-        lf!.fillRect(ptr.mx - holeR, ptr.my - holeR, holeR * 2, holeR * 2);
+        const steps: Array<[number, number]> = [[1.0, 0.5], [0.975, 1]];
+        for (const [k, al] of steps) {
+          lf!.fillStyle = `rgba(0,0,0,${al})`;
+          hexPath(lf!, ptr.mx, ptr.my, holeR * k);
+          lf!.fill();
+        }
       }
       ctx!.globalAlpha = fillAlpha;
       ctx!.drawImage(layerF, 0, 0);
       ctx!.globalAlpha = 1;
     }
 
-    // outlines: intro reveal, then only inside the cursor circle
+    // outlines: intro only
     const introOutline = smooth(OUTLINE_IN[0], OUTLINE_IN[1], time) * (1 - smooth(OUTLINE_OUT[0], OUTLINE_OUT[1], time));
     if (introOutline > 0.01) {
       ctx!.globalAlpha = introOutline * (1 - sc);
       ctx!.drawImage(strokeC, 0, 0);
       ctx!.globalAlpha = 1;
     }
-    if (holeR > 0) {
-      ls!.globalCompositeOperation = "source-over";
-      ls!.clearRect(0, 0, W, H);
-      ls!.drawImage(strokeC, 0, 0);
-      const g = ls!.createRadialGradient(ptr.mx, ptr.my, holeR * 0.45, ptr.mx, ptr.my, holeR * 1.1);
-      g.addColorStop(0, "rgba(0,0,0,1)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ls!.globalCompositeOperation = "destination-in";
-      ls!.fillStyle = g;
-      ls!.fillRect(0, 0, W, H);
-      ctx!.globalAlpha = 0.9;
-      ctx!.drawImage(layerS, 0, 0);
-      ctx!.globalAlpha = 1;
-    }
-
     // dots + links
     const flying = intro < DELAY_SPREAD + 0.25 + FLY_DUR;
     const alphaArr = new Float32Array(n);
@@ -419,9 +409,10 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       if (flying) {
         const e = clamp((intro - P.dl[i]) / FLY_DUR);
         a = clamp(time / 0.6) * (1 - smooth(0.82, 1, e)) * 0.95;
+      } else if (i % 3 !== 0) {
+        a = 0;
       } else {
-        const d = Math.hypot(x[i] - hx[i], y[i] - hy[i]);
-        a = clamp(d / (16 * dpr)) * 0.95;
+        a = Math.max(P.ha[i] * 0.9, clamp(sc * 3) * 0.85);
       }
       alphaArr[i] = a;
       if (a > 0.04) {
@@ -431,7 +422,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     }
     const alphaOf = (i: number) => alphaArr[i];
     if (flying) drawLinks(active, 64 * dpr, 2, alphaOf, 0.9);
-    else drawLinks(active, 38 * dpr, 3, alphaOf, 1);
+    else drawLinks(active, 30 * dpr, 2, alphaOf, 0.8);
 
     ctx!.globalCompositeOperation = "lighter";
     for (let b = 0; b < 6; b++) {

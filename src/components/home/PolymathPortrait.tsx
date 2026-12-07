@@ -37,6 +37,9 @@ export const POLYMATH: Attribute[] = [
 const EDGE_FADE =
   "linear-gradient(to bottom, #000 78%, transparent 99%), linear-gradient(to right, #000 90%, transparent 100%), linear-gradient(to right, transparent 0%, #000 7%), linear-gradient(to bottom, transparent 0%, #000 3%)";
 
+const RIM_MASK =
+  "linear-gradient(to bottom, transparent 0%, #000 7%, #000 30%, transparent 52%)";
+
 const seg = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 function Hud() {
@@ -216,15 +219,27 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
           className="relative"
           style={{ aspectRatio: `${IMG_W} / ${IMG_H}` }}
         >
+          {/* thin rim light behind the photo; only around the head and shoulders */}
           <div
+            aria-hidden="true"
             className="absolute inset-0"
             style={{
-              filter: active
-                ? "drop-shadow(0 0 3px rgba(167,139,250,0.9)) drop-shadow(0 0 14px rgba(139,92,246,0.65)) drop-shadow(0 0 34px rgba(139,92,246,0.35))"
-                : "drop-shadow(0 0 0 rgba(139,92,246,0))",
-              transition: "filter 0.4s ease",
+              opacity: active ? 1 : 0,
+              transition: "opacity 0.4s ease",
+              WebkitMaskImage: RIM_MASK,
+              maskImage: RIM_MASK,
             }}
           >
+            <Image
+              src="/yashas-about-transparent.png"
+              alt=""
+              width={IMG_W}
+              height={IMG_H}
+              sizes="(min-width: 1024px) 520px, 90vw"
+              className="h-auto w-full object-contain"
+              style={{ filter: "drop-shadow(0 0 1.5px rgba(205,190,255,0.85)) drop-shadow(0 0 7px rgba(139,92,246,0.4))" }}
+            />
+          </div>
           <div
             className="absolute inset-0"
             style={{
@@ -273,7 +288,6 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
             />
           )}
 
-          </div>
           </div>
 
           <svg
