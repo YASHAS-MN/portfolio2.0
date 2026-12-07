@@ -347,7 +347,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     }
     ctx!.globalAlpha = 1;
 
-    // Solid letters: reveal a clean wire outline and constellation at the cursor.
+    // Solid letters: reveal the constellation at the cursor.
     const fillAlpha = clamp(1 - sc * 1.5);
     if (fillAlpha > 0.01) {
       lf!.globalCompositeOperation = "source-over";
@@ -376,24 +376,6 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         lf!.fillRect(ptr.mx - holeR, ptr.my - holeR, holeR * 2, holeR * 2);
       }
       ctx!.globalAlpha = fillAlpha;
-      ctx!.drawImage(layerF, 0, 0);
-      ctx!.globalAlpha = 1;
-    }
-
-    // Preserve the letter contours within the reveal, rather than a dark patch.
-    if (holeR > 0 && introDone && fillAlpha > 0.01) {
-      lf!.globalCompositeOperation = "source-over";
-      lf!.clearRect(0, 0, W, H);
-      lf!.drawImage(strokeC, 0, 0);
-      const g = lf!.createRadialGradient(ptr.mx, ptr.my, 0, ptr.mx, ptr.my, holeR);
-      for (let j = 0; j <= 16; j++) {
-        const t = j / 16;
-        g.addColorStop(t, `rgba(0,0,0,${hoverField(t)})`);
-      }
-      lf!.globalCompositeOperation = "destination-in";
-      lf!.fillStyle = g;
-      lf!.fillRect(0, 0, W, H);
-      ctx!.globalAlpha = fillAlpha * 0.72;
       ctx!.drawImage(layerF, 0, 0);
       ctx!.globalAlpha = 1;
     }
