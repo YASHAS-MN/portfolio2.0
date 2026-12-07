@@ -114,7 +114,7 @@ export default function AboutIntro() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,0.95fr)] xl:gap-20" style={{ overflow: "visible" }}>
           <div
             className="flex min-w-0 justify-center lg:justify-end"
-            style={{ overflow: "visible", position: "relative", zIndex: photoActive ? 40 : 1 }}
+            style={{ overflow: "visible", position: "relative", zIndex: photoActive ? 41 : 1 }}
           >
             <PolymathPortrait onActiveChange={setPhotoActive} />
           </div>
