@@ -43,7 +43,7 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 // Shared soft field: the fill and particle activation use the same radial falloff.
-const hoverField = (distance: number) => 1 - smooth(0.28, 1, distance);
+const hoverField = (distance: number) => 1 - smooth(0.54, 1, distance);
 const ALPHA_LEVELS = 16;
 const alphaBucket = (a: number) => Math.min(ALPHA_LEVELS - 1, Math.floor(clamp(a) * ALPHA_LEVELS));
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -147,12 +147,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         const total = measure(line, size);
         let x = (W - total) / 2;
         const y = firstY + li * lineGap + capH / 2;
-        const fill = mode === "fill" ? c.createLinearGradient(0, y - capH, 0, y) : null;
-        if (fill) {
-          fill.addColorStop(0, "#f7f6fb");
-          fill.addColorStop(0.52, "#e9e7f0");
-          fill.addColorStop(1, "#c9c4d5");
-        }
+        // Clean, luminous lettering; no grey or dark gradient.
         for (const ch of line) {
           if (mode === "stroke") {
             c.strokeStyle = "rgba(196,181,253,0.95)";
@@ -162,7 +157,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
             c.fillStyle = "#fff";
             c.fillText(ch, x, y);
           } else {
-            c.fillStyle = fill!;
+            c.fillStyle = "#f7f4ff";
             c.fillText(ch, x, y);
           }
           x += c.measureText(ch).width + size * LETTER_SPACING;
@@ -229,7 +224,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
   const TONES = ["255,255,255", "216,200,255", "167,139,250"];
 
   function drawLinks(
-    ids: number[], link: number, maxPer: number, alphaOf: (i: number) => number, strength: number,
+    ids: number[], link: number, maxPer: number, alphaOf: (i: number) => number, strength: number, spacious = false,
   ) {
     if (!P || ids.length === 0) return;
     const cols = Math.ceil(W / link) + 1;
@@ -253,7 +248,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
             const dx = P.x[i] - P.x[j];
             const dy = P.y[i] - P.y[j];
             const d2 = dx * dx + dy * dy;
-            if (d2 > l2 || d2 < 4) continue;
+            if (d2 > l2 || d2 < (spacious ? (10 * dpr) ** 2 : 4)) continue;
             const a = (1 - Math.sqrt(d2) / link) * Math.min(alphaOf(i), alphaOf(j)) * strength;
             if (a < 0.012) continue;
             const b = alphaBucket(a);
@@ -266,7 +261,8 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       next[i] = grid[cy * cols + cx];
       grid[cy * cols + cx] = i;
     }
-    ctx!.lineWidth = Math.max(1, 0.9 * dpr);
+    ctx!.lineWidth = Math.max(1, (spacious ? 1.45 : 0.9) * dpr);
+    ctx!.lineCap = "round";
     for (let b = 0; b < ALPHA_LEVELS; b++) {
       const arr = buckets[b];
       if (!arr.length) continue;
@@ -324,7 +320,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         : 0;
       P.ha[i] += (field - P.ha[i]) * Math.min(1, (field > P.ha[i] ? 0.18 : 0.08) * f);
       const ha = P.ha[i];
-      const amp = 9 * dpr;
+      const amp = 15 * dpr;
       const tx = hx[i] + P.scx[i] * sc2 + Math.sin(time * 0.9 + P.ph[i] * 3.1) * amp * ha;
       const ty = hy[i] + P.scy[i] * sc2 + Math.cos(time * 0.7 + P.ph[i] * 2.3) * amp * ha;
       const ax = (tx - x[i]) * 0.03;
@@ -351,7 +347,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     }
     ctx!.globalAlpha = 1;
 
-    // solid letters (sweep in during intro, hole at the cursor)
+    // Solid letters: reveal a clean wire outline and constellation at the cursor.
     const fillAlpha = clamp(1 - sc * 1.5);
     if (fillAlpha > 0.01) {
       lf!.globalCompositeOperation = "source-over";
@@ -384,7 +380,25 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       ctx!.globalAlpha = 1;
     }
 
-    // outlines: intro only
+    // Preserve the letter contours within the reveal, rather than a dark patch.
+    if (holeR > 0 && introDone && fillAlpha > 0.01) {
+      lf!.globalCompositeOperation = "source-over";
+      lf!.clearRect(0, 0, W, H);
+      lf!.drawImage(strokeC, 0, 0);
+      const g = lf!.createRadialGradient(ptr.mx, ptr.my, 0, ptr.mx, ptr.my, holeR);
+      for (let j = 0; j <= 16; j++) {
+        const t = j / 16;
+        g.addColorStop(t, `rgba(0,0,0,${hoverField(t)})`);
+      }
+      lf!.globalCompositeOperation = "destination-in";
+      lf!.fillStyle = g;
+      lf!.fillRect(0, 0, W, H);
+      ctx!.globalAlpha = fillAlpha * 0.72;
+      ctx!.drawImage(layerF, 0, 0);
+      ctx!.globalAlpha = 1;
+    }
+
+    // Original intro outlines
     const introOutline = smooth(OUTLINE_IN[0], OUTLINE_IN[1], time) * (1 - smooth(OUTLINE_OUT[0], OUTLINE_OUT[1], time));
     if (introOutline > 0.01) {
       ctx!.globalAlpha = introOutline * (1 - sc);
@@ -400,10 +414,12 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       if (flying) {
         const e = clamp((intro - P.dl[i]) / FLY_DUR);
         a = clamp(time / 0.6) * (1 - smooth(0.82, 1, e)) * 0.95;
-      } else if (i % 3 !== 0) {
-        a = 0;
       } else {
-        a = Math.max(P.ha[i] * 0.9, clamp(sc * 3) * 0.85);
+        // Keep the original scroll density, but make the hover constellation sparse.
+        // The subset is stable, so nodes do not flicker as the cursor moves.
+        const hover = i % 6 === 0 ? P.ha[i] * 0.95 : 0;
+        const scatter = i % 3 === 0 ? clamp(sc * 3) * 0.85 : 0;
+        a = Math.max(hover, scatter);
       }
       alphaArr[i] = a;
       if (a > 0.012) {
@@ -413,6 +429,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     }
     const alphaOf = (i: number) => alphaArr[i];
     if (flying) drawLinks(active, 64 * dpr, 2, alphaOf, 0.9);
+    else if (sc < 0.03) drawLinks(active, 50 * dpr, 2, alphaOf, 0.95, true);
     else drawLinks(active, 30 * dpr, 2, alphaOf, 0.8);
 
     ctx!.globalCompositeOperation = "lighter";
@@ -422,8 +439,9 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       ctx!.fillStyle = `rgba(${TONES[Math.floor(b / ALPHA_LEVELS)]},${(b % ALPHA_LEVELS + 0.5) / ALPHA_LEVELS})`;
       ctx!.beginPath();
       for (const i of ids) {
-        ctx!.moveTo(x[i] + P.r[i], y[i]);
-        ctx!.arc(x[i], y[i], P.r[i], 0, 6.2832);
+        const radius = P.r[i] * (1 + (!flying ? 0.55 * P.ha[i] * (1 - smooth(0, 0.2, sc)) : 0));
+        ctx!.moveTo(x[i] + radius, y[i]);
+        ctx!.arc(x[i], y[i], radius, 0, 6.2832);
       }
       ctx!.fill();
     }
