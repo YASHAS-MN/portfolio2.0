@@ -93,6 +93,8 @@ function Hud({ attributes }: { attributes: Attribute[] }) {
  */
 export interface PortraitConfig {
   src: string;
+  /** Optional silhouette mask for a photograph with a background. */
+  maskSrc?: string;
   width: number;
   height: number;
   attributes: Attribute[];
@@ -112,7 +114,8 @@ const homeConfig: PortraitConfig = {
 };
 
 export default function PolymathPortrait({ onActiveChange, config = homeConfig }: { onActiveChange?: (active: boolean) => void; config?: PortraitConfig }) {
-  const { src, width, height, attributes, id, label, hint } = config;
+  const { src, maskSrc, width, height, attributes, id, label, hint } = config;
+  const portraitMask = maskSrc ? `${EDGE_FADE}, url("${maskSrc}")` : EDGE_FADE;
   const canvasHeight = Math.round(CANVAS_W * height / width);
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -245,10 +248,11 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
           <div
             className="absolute inset-0"
             style={{
-              WebkitMaskImage: EDGE_FADE,
-              WebkitMaskComposite: "source-in, source-in, source-in",
-              maskImage: EDGE_FADE,
-              maskComposite: "intersect, intersect, intersect",
+              WebkitMaskImage: portraitMask,
+              WebkitMaskComposite: maskSrc ? "source-in, source-in, source-in, source-in" : "source-in, source-in, source-in",
+              maskImage: portraitMask,
+              maskComposite: maskSrc ? "intersect, intersect, intersect, intersect" : "intersect, intersect, intersect",
+              ...(maskSrc ? { maskSize: "100% 100%", maskRepeat: "no-repeat" } : {}),
             }}
           >
           <Image
