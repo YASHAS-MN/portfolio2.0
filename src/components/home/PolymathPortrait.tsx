@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 
@@ -26,7 +27,6 @@ export const POLYMATH: Attribute[] = [
   { id: "cinema", text: "CINEMA", anchor: [318, 300], elbow: [250, 220], end: [200, 220], side: "left" },
   // shoulders
   { id: "artist", text: "ARTIST", anchor: [931, 614], elbow: [1010, 540], end: [1050, 540], side: "right" },
-  { id: "designer", text: "DESIGNER", anchor: [193, 614], elbow: [120, 540], end: [70, 540], side: "left" },
   // chest
   { id: "music", text: "MUSIC", anchor: [660, 760], elbow: [745, 830], end: [800, 830], side: "right" },
   // hands
@@ -54,7 +54,6 @@ function Hud() {
       {POLYMATH.map((item, i) => {
         const s1 = seg(item.anchor, item.elbow);
         const s2 = seg(item.elbow, item.end);
-        const right = item.side === "right";
         const d = i * 0.07;
         return (
           <g key={item.id}>
@@ -84,22 +83,6 @@ function Hud() {
               stroke="#ede9f5" strokeWidth="3"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: d + 0.5, duration: 0.1 }}
             />
-            <motion.text
-              x={right ? item.end[0] + 14 : item.end[0] - 14}
-              y={item.end[1]}
-              textAnchor={right ? "start" : "end"}
-              dominantBaseline="middle"
-              fill="#ede9f5"
-              fontSize={42}
-              fontWeight={600}
-              fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              letterSpacing="0.05em"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 1, 0.35, 1, 0.8, 1] }}
-              transition={{ delay: d + 0.55, duration: 0.45 }}
-            >
-              {item.text}
-            </motion.text>
           </g>
         );
       })}
@@ -110,13 +93,14 @@ function Hud() {
 /**
  * The portrait. It "prints in" (pixelated, sharpening, behind a scan line) the first
  * time it scrolls into view. After that, hover (mouse), tap (touch) or Enter/Space
- * (keyboard) reveals the HUD: the seven disciplines.
+ * (keyboard) reveals the HUD: the six disciplines.
  */
 export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: (active: boolean) => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointerType = useRef("mouse");
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inView = useInView(stageRef, { once: true, amount: 0.3 });
   const [imgReady, setImgReady] = useState(false);
   const [done, setDone] = useState(false);
@@ -128,6 +112,12 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
   const active = done && (hovered || pinned || focused);
 
   useEffect(() => { onActiveChange?.(active); }, [active, onActiveChange]);
+  useEffect(() => () => { if (leaveTimer.current !== null) clearTimeout(leaveTimer.current); }, []);
+
+  const cancelLeave = () => {
+    if (leaveTimer.current !== null) clearTimeout(leaveTimer.current);
+    leaveTimer.current = null;
+  };
 
   // Pixelated print-in: draw the image at rising resolutions into a canvas overlay.
   useEffect(() => {
@@ -196,24 +186,39 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
 
       <motion.div
         ref={stageRef}
-        role="button"
-        tabIndex={0}
-        aria-pressed={pinned}
-        aria-label="Show the disciplines behind the engineering: engineering, artist, designer, music, editing, cinema, gaming"
-        className="about-photo-stage relative z-10 w-full max-w-[520px] cursor-pointer outline-none"
+        id="polymath"
+        className="about-photo-stage polymath-stage relative z-10 w-full max-w-[520px]"
         style={{ overflow: "visible", transformOrigin: "center center" }}
         animate={{ scale: active ? 1.04 : 1 }}
         transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-        onPointerDown={(e) => { pointerType.current = e.pointerType; }}
-        onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }}
-        onPointerLeave={(e) => { if (e.pointerType === "mouse") setHovered(false); }}
-        onClick={() => { if (pointerType.current !== "mouse") setPinned((p) => !p); }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPinned((p) => !p); }
-          if (e.key === "Escape") setPinned(false);
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") { cancelLeave(); setHovered(true); }
         }}
-        onFocus={(e) => setFocused(e.currentTarget.matches(":focus-visible"))}
-        onBlur={() => { setFocused(false); setPinned(false); }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") {
+            cancelLeave();
+            leaveTimer.current = setTimeout(() => setHovered(false), 300);
+          }
+        }}
+        onFocusCapture={(e) => {
+          if (e.target.matches(":focus-visible")) setFocused(true);
+        }}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setFocused(false);
+            setPinned(false);
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            cancelLeave();
+            triggerRef.current?.focus();
+            setHovered(false);
+            setFocused(false);
+            setPinned(false);
+          }
+        }}
       >
         <div
           className="relative"
@@ -290,8 +295,20 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
 
           </div>
 
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-expanded={active}
+            aria-controls="polymath-disciplines"
+            aria-label="Explore Yashas’s six disciplines"
+            className="absolute inset-0 z-10 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-violet-400"
+            onClick={() => {
+              if (active) { cancelLeave(); setPinned(false); setHovered(false); setFocused(false); }
+              else setPinned(true);
+            }}
+          />
           <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
+            className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
             viewBox={`0 0 ${IMG_W} ${IMG_H}`}
             preserveAspectRatio="xMidYMid meet"
             overflow="visible"
@@ -309,11 +326,29 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
             <AnimatePresence>{active && <Hud />}</AnimatePresence>
           </svg>
         </div>
+        <nav
+          id="polymath-disciplines"
+          aria-label="Polymath disciplines"
+          hidden={!active}
+          className="polymath-links"
+        >
+          {active && POLYMATH.map((item, i) => (
+            <Link
+              key={item.id}
+              href={`/${item.id}`}
+              className="polymath-link"
+              style={{
+                "--hud-x": `${(item.end[0] + (item.side === "right" ? 14 : -14)) / IMG_W * 100}%`,
+                "--hud-y": `${item.end[1] / IMG_H * 100}%`,
+                "--hud-shift": item.side === "right" ? "0%" : "-100%",
+                "--hud-delay": `${0.55 + i * 0.07}s`,
+              } as CSSProperties}
+            >
+              {item.text}
+            </Link>
+          ))}
+        </nav>
       </motion.div>
-
-      <ul className="sr-only">
-        {POLYMATH.map((a) => <li key={a.id}>{a.text.toLowerCase()}</li>)}
-      </ul>
 
       <p
         className="relative z-10 mt-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#8f83a3] transition-opacity duration-300 lg:text-right"
