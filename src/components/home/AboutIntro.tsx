@@ -9,6 +9,63 @@ import { GithubIcon, LinkedinIcon } from "../BrandIcons";
 import PolymathPortrait from "./PolymathPortrait";
 import ScrambleText from "./ScrambleText";
 
+const education = [
+  { year: "2027", institution: "RV College of Engineering", score: "8.74", extra: "" },
+  { year: "2023", institution: "Poornaprajna", score: "96.67", extra: "KCET 2992 · JEE 92 percentile" },
+  { year: "2021", institution: "Nirmala Convent", score: "96.96", extra: "" },
+] as const;
+
+const learning = ["Flute", "Kernel development", "Open source contributions", "OWASP", "Designing"] as const;
+
+/** A typographic field note, not a panel: an open timeline and learning index. */
+function PortraitProfile({ active }: { active: boolean }) {
+  return (
+    <motion.div
+      className="pointer-events-none col-start-1 row-start-1 self-center min-w-0 py-2 lg:pl-12 xl:pl-16"
+      style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+      initial={false}
+      animate={{ opacity: active ? 1 : 0, x: active ? 0 : 10, visibility: active ? "visible" : "hidden" }}
+      transition={{ duration: 0.28, ease: "easeOut" }}
+      aria-hidden={!active}
+    >
+      <div className="mb-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-[#c4b5fd]">
+        <span className="h-px w-8 bg-[#c4b5fd]/70" aria-hidden="true" />
+        <span>Identity / in progress</span>
+      </div>
+      <h3 className="mb-6 text-[clamp(1.65rem,3vw,2.65rem)] font-medium leading-none tracking-[-0.04em] text-[#f7f4ff]">Yashas M N</h3>
+      <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#b3a6cb]">Academic trajectory</p>
+      <ol className="relative mb-7 space-y-4 border-l border-[#c4b5fd]/30 pl-5">
+        {education.map(({year, institution, score, extra}) => (
+          <li key={year} className="relative">
+            <span aria-hidden="true" className="absolute -left-[24px] top-[7px] h-[7px] w-[7px] rounded-full bg-[#c4b5fd]" />
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 text-[14px] font-medium leading-snug text-[#f0edf7] sm:text-[16px]">{institution}</span>
+              <span className="shrink-0 text-[17px] font-medium tabular-nums tracking-tight text-[#e1d7fa]">{score}</span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[11px] leading-relaxed text-[#b3a6cb]">
+              <time>{year}</time>
+              {extra && <span>{extra}</span>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mb-3 flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-[#c4b5fd]">
+        <span className="h-px flex-1 bg-[#c4b5fd]/25" aria-hidden="true" />
+        <span>Actively learning</span>
+        <span className="h-px flex-1 bg-[#c4b5fd]/25" aria-hidden="true" />
+      </div>
+      <ul className="grid grid-cols-1 gap-x-5 gap-y-2 min-[360px]:grid-cols-2">
+        {learning.map((item, index) => (
+          <li key={item} className="flex items-baseline gap-2 text-[13px] leading-snug text-[#ede9f5] sm:text-[14px]">
+            <span className="text-[9px] tabular-nums text-[#b3a6cb]" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </motion.div>
+  );
+}
+
 const bodyCopy = { fontSize: "18px", lineHeight: 1.7, color: "#8f83a3" } as const;
 
 const reveal = {
@@ -33,11 +90,12 @@ export default function AboutIntro() {
         {photoActive && (
           <motion.div
             key="photo-scrim"
+            className="hidden lg:block"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            style={{ position:"fixed", inset:0, zIndex:30, background:"rgba(0,0,0,0.46)", backdropFilter:"blur(14px)", WebkitBackdropFilter:"blur(14px)", pointerEvents:"none" }}
+            style={{ position:"fixed", inset:0, zIndex:30, background:"rgba(0,0,0,0.32)", backdropFilter:"blur(5px)", WebkitBackdropFilter:"blur(5px)", pointerEvents:"none" }}
             aria-hidden="true"
           />
         )}
@@ -56,14 +114,16 @@ export default function AboutIntro() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,0.95fr)] xl:gap-20" style={{ overflow: "visible" }}>
           <div
             className="flex min-w-0 justify-center lg:justify-end"
-            style={{ overflow: "visible", position: "relative", zIndex: photoActive ? 40 : 1 }}
+            style={{ overflow: "visible", position: "relative", zIndex: photoActive ? 41 : 1 }}
           >
             <PolymathPortrait onActiveChange={setPhotoActive} />
           </div>
 
+          <div className="relative grid min-w-0 max-w-[740px] items-center" style={{ zIndex: photoActive ? 40 : 1 }}>
           <div
-            className="flex min-w-0 max-w-[740px] flex-col gap-7"
-            style={{ transition: "filter 0.3s ease, opacity 0.3s ease", filter: photoActive ? "blur(4px)" : "none", opacity: photoActive ? 0.5 : 1 }}
+            className="col-start-1 row-start-1 flex min-w-0 flex-col gap-7"
+            style={{ transition: "opacity 0.25s ease", opacity: photoActive ? 0 : 1, visibility: photoActive ? "hidden" : "visible", pointerEvents: photoActive ? "none" : "auto" }}
+            aria-hidden={photoActive}
           >
             {[
               <>
@@ -132,6 +192,8 @@ export default function AboutIntro() {
                 ))}
               </div>
             </motion.div>
+          </div>
+          <PortraitProfile active={photoActive} />
           </div>
         </div>
       </div>
