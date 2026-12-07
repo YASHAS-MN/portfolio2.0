@@ -626,3 +626,7 @@ body { overflow-x: clip; }
 /* Artist portrait facts mirror the Engineering HUD; no new animation system. */
 #artist-portrait-disciplines .portrait-fact { font-size: 11px; }
 @media (min-width: 1024px) { #artist-portrait-disciplines .portrait-fact { font-size: 3.1cqw; } }
+
+/* Cinema portrait facts follow the same HUD typography as the other disciplines. */
+#cinema-portrait-disciplines .portrait-fact { font-size: 11px; }
+@media (min-width: 1024px) { #cinema-portrait-disciplines .portrait-fact { font-size: 3.1cqw; } }
