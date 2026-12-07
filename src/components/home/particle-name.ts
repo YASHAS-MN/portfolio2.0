@@ -1,6 +1,6 @@
 /**
  * Particle name. A solid, glowing name; the cursor opens a soft circle in which the
- * letters turn to outlines and break into a drifting constellation of linked dots.
+ * letter fill dissolves into a drifting constellation of linked dots.
  *
  * Load-in: dots fly in from a scattered cloud, link up, form the outline, then the
  * solid letters sweep in left to right. Scroll: the name breaks into the same dots
@@ -42,18 +42,10 @@ const smooth = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-// Flat-top regular hexagon with circumradius R: inside when hexDist < R.
-const hexDist = (dx: number, dy: number) => Math.max(Math.abs(dy) * 1.1547, Math.abs(dx) + Math.abs(dy) * 0.57735);
-function hexPath(c: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
-  c.beginPath();
-  for (let k = 0; k < 6; k++) {
-    const ang = (Math.PI / 3) * k;
-    const px = cx + Math.cos(ang) * r;
-    const py = cy + Math.sin(ang) * r;
-    if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
-  }
-  c.closePath();
-}
+// Shared soft field: the fill and particle activation use the same radial falloff.
+const hoverField = (distance: number) => 1 - smooth(0.28, 1, distance);
+const ALPHA_LEVELS = 16;
+const alphaBucket = (a: number) => Math.min(ALPHA_LEVELS - 1, Math.floor(clamp(a) * ALPHA_LEVELS));
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 interface Particles {
@@ -155,6 +147,12 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         const total = measure(line, size);
         let x = (W - total) / 2;
         const y = firstY + li * lineGap + capH / 2;
+        const fill = mode === "fill" ? c.createLinearGradient(0, y - capH, 0, y) : null;
+        if (fill) {
+          fill.addColorStop(0, "#f7f6fb");
+          fill.addColorStop(0.52, "#e9e7f0");
+          fill.addColorStop(1, "#c9c4d5");
+        }
         for (const ch of line) {
           if (mode === "stroke") {
             c.strokeStyle = "rgba(196,181,253,0.95)";
@@ -164,12 +162,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
             c.fillStyle = "#fff";
             c.fillText(ch, x, y);
           } else {
-            const top = firstY - capH / 2;
-            const bottom = firstY + (lines.length - 1) * lineGap + capH / 2;
-            const g = c.createLinearGradient(0, top, 0, bottom);
-            g.addColorStop(0, "#cbbcf7");
-            g.addColorStop(1, "#9272ee");
-            c.fillStyle = g;
+            c.fillStyle = fill!;
             c.fillText(ch, x, y);
           }
           x += c.measureText(ch).width + size * LETTER_SPACING;
@@ -244,7 +237,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     if (grid.length < cols * rows) grid = new Int32Array(cols * rows);
     grid.fill(-1, 0, cols * rows);
     for (const i of ids) linkCount[i] = 0;
-    const buckets: number[][] = [[], [], []];
+    const buckets: number[][] = Array.from({ length: ALPHA_LEVELS }, () => []);
     const l2 = link * link;
     for (const i of ids) {
       const cx = clamp(Math.floor(P.x[i] / link), 0, cols - 1);
@@ -262,8 +255,8 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
             const d2 = dx * dx + dy * dy;
             if (d2 > l2 || d2 < 4) continue;
             const a = (1 - Math.sqrt(d2) / link) * Math.min(alphaOf(i), alphaOf(j)) * strength;
-            if (a < 0.03) continue;
-            const b = a > 0.45 ? 2 : a > 0.2 ? 1 : 0;
+            if (a < 0.012) continue;
+            const b = alphaBucket(a);
             buckets[b].push(P.x[i], P.y[i], P.x[j], P.y[j]);
             linkCount[i]++;
             linkCount[j]++;
@@ -274,11 +267,10 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       grid[cy * cols + cx] = i;
     }
     ctx!.lineWidth = Math.max(1, 0.9 * dpr);
-    const alphas = [0.16, 0.34, 0.6];
-    for (let b = 0; b < 3; b++) {
+    for (let b = 0; b < ALPHA_LEVELS; b++) {
       const arr = buckets[b];
       if (!arr.length) continue;
-      ctx!.strokeStyle = `rgba(216,200,255,${alphas[b]})`;
+      ctx!.strokeStyle = `rgba(216,200,255,${(b + 0.5) / ALPHA_LEVELS})`;
       ctx!.beginPath();
       for (let k = 0; k < arr.length; k += 4) {
         ctx!.moveTo(arr[k], arr[k + 1]);
@@ -303,7 +295,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     const sc = scrollC;
 
     // cursor circle
-    const R = Math.max(90 * dpr, H * 0.15);
+    const R = Math.max(90 * dpr, H * 0.15) * 1.2;
     if (!ptr.seeded) { ptr.mx = ptr.x; ptr.my = ptr.y; }
     ptr.mx += (ptr.x - ptr.mx) * Math.min(1, 0.2 * f);
     ptr.my += (ptr.y - ptr.my) * Math.min(1, 0.2 * f);
@@ -327,13 +319,10 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         vx[i] = vy[i] = 0;
         continue;
       }
-      let inHex = 0;
-      if (holeR > 0) {
-        const dx = hx[i] - ptr.mx;
-        const dy = hy[i] - ptr.my;
-        if (hexDist(dx, dy) < holeR * 0.96) inHex = 1;
-      }
-      P.ha[i] += (inHex - P.ha[i]) * Math.min(1, (inHex ? 0.18 : 0.08) * f);
+      const field = holeR > 0
+        ? hoverField(Math.hypot(hx[i] - ptr.mx, hy[i] - ptr.my) / holeR)
+        : 0;
+      P.ha[i] += (field - P.ha[i]) * Math.min(1, (field > P.ha[i] ? 0.18 : 0.08) * f);
       const ha = P.ha[i];
       const amp = 9 * dpr;
       const tx = hx[i] + P.scx[i] * sc2 + Math.sin(time * 0.9 + P.ph[i] * 3.1) * amp * ha;
@@ -381,12 +370,14 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
       }
       if (holeR > 0) {
         lf!.globalCompositeOperation = "destination-out";
-        const steps: Array<[number, number]> = [[1.0, 0.5], [0.975, 1]];
-        for (const [k, al] of steps) {
-          lf!.fillStyle = `rgba(0,0,0,${al})`;
-          hexPath(lf!, ptr.mx, ptr.my, holeR * k);
-          lf!.fill();
+        const g = lf!.createRadialGradient(ptr.mx, ptr.my, 0, ptr.mx, ptr.my, holeR);
+        // Sample the same smooth field as the particles: no hard geometric cutout.
+        for (let j = 0; j <= 16; j++) {
+          const t = j / 16;
+          g.addColorStop(t, `rgba(0,0,0,${hoverField(t)})`);
         }
+        lf!.fillStyle = g;
+        lf!.fillRect(ptr.mx - holeR, ptr.my - holeR, holeR * 2, holeR * 2);
       }
       ctx!.globalAlpha = fillAlpha;
       ctx!.drawImage(layerF, 0, 0);
@@ -403,7 +394,7 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     // dots + links
     const flying = intro < DELAY_SPREAD + 0.25 + FLY_DUR;
     const alphaArr = new Float32Array(n);
-    const buckets: number[][] = [[], [], [], [], [], []]; // tone*2 + (bright?1:0)
+    const buckets: number[][] = Array.from({ length: 3 * ALPHA_LEVELS }, () => []);
     for (let i = 0; i < n; i++) {
       let a: number;
       if (flying) {
@@ -415,9 +406,9 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
         a = Math.max(P.ha[i] * 0.9, clamp(sc * 3) * 0.85);
       }
       alphaArr[i] = a;
-      if (a > 0.04) {
+      if (a > 0.012) {
         active.push(i);
-        buckets[P.tone[i] * 2 + (a > 0.55 ? 1 : 0)].push(i);
+        buckets[P.tone[i] * ALPHA_LEVELS + alphaBucket(a)].push(i);
       }
     }
     const alphaOf = (i: number) => alphaArr[i];
@@ -425,10 +416,10 @@ export function createParticleName(opts: ParticleNameOptions): ParticleNameHandl
     else drawLinks(active, 30 * dpr, 2, alphaOf, 0.8);
 
     ctx!.globalCompositeOperation = "lighter";
-    for (let b = 0; b < 6; b++) {
+    for (let b = 0; b < buckets.length; b++) {
       const ids = buckets[b];
       if (!ids.length) continue;
-      ctx!.fillStyle = `rgba(${TONES[b >> 1]},${b & 1 ? 0.95 : 0.55})`;
+      ctx!.fillStyle = `rgba(${TONES[Math.floor(b / ALPHA_LEVELS)]},${(b % ALPHA_LEVELS + 0.5) / ALPHA_LEVELS})`;
       ctx!.beginPath();
       for (const i of ids) {
         ctx!.moveTo(x[i] + P.r[i], y[i]);
