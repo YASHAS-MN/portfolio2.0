@@ -8,12 +8,12 @@ import { AnimatePresence, motion, useInView } from "framer-motion";
 const IMG_W = 1089;
 const IMG_H = 1445;
 const CANVAS_W = 544;
-const CANVAS_H = 722;
 
 type Pt = [number, number];
-interface Attribute {
+export interface Attribute {
   id: string;
   text: string;
+  href?: string;
   anchor: Pt; // point on the portrait, in image pixels
   elbow: Pt;
   end: Pt;
@@ -39,7 +39,7 @@ const EDGE_FADE =
 
 const seg = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
-function Hud() {
+function Hud({ attributes }: { attributes: Attribute[] }) {
   return (
     <motion.g
       initial={{ opacity: 0 }}
@@ -47,7 +47,7 @@ function Hud() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
     >
-      {POLYMATH.map((item, i) => {
+      {attributes.map((item, i) => {
         const s1 = seg(item.anchor, item.elbow);
         const s2 = seg(item.elbow, item.end);
         const d = i * 0.07;
@@ -91,7 +91,29 @@ function Hud() {
  * time it scrolls into view. After that, hover (mouse), tap (touch) or Enter/Space
  * (keyboard) reveals the HUD: the six disciplines.
  */
-export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: (active: boolean) => void }) {
+export interface PortraitConfig {
+  src: string;
+  width: number;
+  height: number;
+  attributes: Attribute[];
+  id: string;
+  label: string;
+  hint: string;
+}
+
+const homeConfig: PortraitConfig = {
+  src: "/yashas-about-transparent.png",
+  width: IMG_W,
+  height: IMG_H,
+  attributes: POLYMATH,
+  id: "polymath",
+  label: "Explore Yashas’s six disciplines",
+  hint: "to reveal the polymath",
+};
+
+export default function PolymathPortrait({ onActiveChange, config = homeConfig }: { onActiveChange?: (active: boolean) => void; config?: PortraitConfig }) {
+  const { src, width, height, attributes, id, label, hint } = config;
+  const canvasHeight = Math.round(CANVAS_W * height / width);
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -135,24 +157,24 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
     let timer = 0;
 
     const draw = (w: number) => {
-      const h = Math.max(2, Math.round((w * IMG_H) / IMG_W));
+      const h = Math.max(2, Math.round((w * height) / width));
       off.width = w;
       off.height = h;
       octx.imageSmoothingEnabled = true;
       octx.drawImage(img, 0, 0, w, h);
-      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.clearRect(0, 0, CANVAS_W, canvasHeight);
       ctx.imageSmoothingEnabled = w >= CANVAS_W;
-      ctx.drawImage(off, 0, 0, w, h, 0, 0, CANVAS_W, CANVAS_H);
+      ctx.drawImage(off, 0, 0, w, h, 0, 0, CANVAS_W, canvasHeight);
       if (w < 130) {
         for (let b = 0; b < 4; b++) {
-          const y = Math.random() * CANVAS_H;
-          const bh = CANVAS_H * (0.02 + Math.random() * 0.04);
+          const y = Math.random() * canvasHeight;
+          const bh = canvasHeight * (0.02 + Math.random() * 0.04);
           const shift = (Math.random() - 0.5) * CANVAS_W * 0.16;
           ctx.drawImage(canvas, 0, y, CANVAS_W, bh, shift, y, CANVAS_W, bh);
         }
         ctx.globalCompositeOperation = "source-atop";
         ctx.fillStyle = `rgba(139, 92, 246, ${0.45 * (1 - w / 130)})`;
-        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        ctx.fillRect(0, 0, CANVAS_W, canvasHeight);
         ctx.globalCompositeOperation = "source-over";
       }
     };
@@ -164,7 +186,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
     };
     next();
     return () => window.clearTimeout(timer);
-  }, [play]);
+  }, [play, width, height, canvasHeight]);
 
   const setImg = (el: HTMLImageElement | null) => {
     imgRef.current = el;
@@ -182,7 +204,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
 
       <motion.div
         ref={stageRef}
-        id="polymath"
+        id={id}
         className="about-photo-stage polymath-stage relative z-10 w-full max-w-[520px]"
         style={{ overflow: "visible", transformOrigin: "center center" }}
         animate={{ scale: active ? 1.015 : 1 }}
@@ -218,7 +240,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
       >
         <div
           className="relative"
-          style={{ aspectRatio: `${IMG_W} / ${IMG_H}` }}
+          style={{ aspectRatio: `${width} / ${height}` }}
         >
           <div
             className="absolute inset-0"
@@ -231,10 +253,11 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
           >
           <Image
             ref={setImg}
-            src="/yashas-about-transparent.png"
+            src={src}
+            unoptimized={src.startsWith("https://")}
             alt="Yashas M N"
-            width={IMG_W}
-            height={IMG_H}
+            width={width}
+            height={height}
             sizes="(min-width: 1024px) 520px, 90vw"
             onLoad={() => setImgReady(true)}
             className="h-auto w-full object-contain"
@@ -245,7 +268,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
             <motion.canvas
               ref={canvasRef}
               width={CANVAS_W}
-              height={CANVAS_H}
+              height={canvasHeight}
               aria-hidden="true"
               className="absolute inset-0 h-full w-full"
               initial={{ clipPath: "inset(0 0 100% 0)" }}
@@ -274,8 +297,8 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
             ref={triggerRef}
             type="button"
             aria-expanded={active}
-            aria-controls="polymath-disciplines"
-            aria-label="Explore Yashas’s six disciplines"
+            aria-controls={`${id}-disciplines`}
+            aria-label={label}
             className="absolute inset-0 z-10 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-violet-400"
             onClick={() => {
               if (active) { cancelLeave(); setPinned(false); setHovered(false); setFocused(false); }
@@ -284,35 +307,35 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
           />
           <svg
             className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-            viewBox={`0 0 ${IMG_W} ${IMG_H}`}
+            viewBox={`0 0 ${width} ${height}`}
             preserveAspectRatio="xMidYMid meet"
             overflow="visible"
             aria-hidden="true"
           >
-            <AnimatePresence>{active && <Hud />}</AnimatePresence>
+            <AnimatePresence>{active && <Hud attributes={attributes} />}</AnimatePresence>
           </svg>
         </div>
         <nav
-          id="polymath-disciplines"
-          aria-label="Polymath disciplines"
+          id={`${id}-disciplines`}
+          aria-label={label}
           hidden={!active}
           className="polymath-links"
         >
-          {active && POLYMATH.map((item, i) => (
-            <Link
-              key={item.id}
-              href={`/${item.id}`}
-              className="polymath-link"
-              style={{
-                "--hud-x": `${(item.end[0] + (item.side === "right" ? 14 : -14)) / IMG_W * 100}%`,
-                "--hud-y": `${item.end[1] / IMG_H * 100}%`,
+          {active && attributes.map((item, i) => {
+            const style = {
+                "--hud-x": `${(item.end[0] + (item.side === "right" ? 14 : -14)) / width * 100}%`,
+                "--hud-y": `${item.end[1] / height * 100}%`,
                 "--hud-shift": item.side === "right" ? "0%" : "-100%",
                 "--hud-delay": `${0.42 + i * 0.07}s`,
-              } as CSSProperties}
-            >
-              {item.text.charAt(0) + item.text.slice(1).toLowerCase()}
-            </Link>
-          ))}
+              } as CSSProperties;
+            const text = config === homeConfig ? item.text.charAt(0) + item.text.slice(1).toLowerCase() : item.text;
+            const href = item.href ?? (config === homeConfig ? `/${item.id}` : undefined);
+            return href ? (
+              <Link key={item.id} href={href} className="polymath-link" style={style}>{text}</Link>
+            ) : (
+              <span key={item.id} className="polymath-link portrait-fact" style={style}>{text}</span>
+            );
+          })}
         </nav>
       </motion.div>
 
@@ -322,7 +345,7 @@ export default function PolymathPortrait({ onActiveChange }: { onActiveChange?: 
         aria-hidden="true"
       >
         <span className="pointer-coarse:hidden">hover</span>
-        <span className="hidden pointer-coarse:inline">tap</span> to reveal the polymath
+        <span className="hidden pointer-coarse:inline">tap</span> {hint}
       </p>
     </div>
   );
