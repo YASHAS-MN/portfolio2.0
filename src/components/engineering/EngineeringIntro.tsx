@@ -8,10 +8,9 @@ import ResumeDownload from "@/components/ResumeDownload";
 import ScrambleText from "@/components/home/ScrambleText";
 
 const portrait: PortraitConfig = {
-  src: "https://v3b.fal.media/files/b/0ab57267/Ys6E_8sEEeNgZrab-QJP6_ymn_professional.png",
-  maskSrc: "/engineering-portrait-mask.svg",
-  width: 1107,
-  height: 1421,
+  src: "https://v3b.fal.media/files/b/0ab57a7c/0wCJuI4hietic5lgLigBs_formal_suit_portrait_cutout.png",
+  width: 1086,
+  height: 1448,
   id: "engineering-portrait",
   label: "Reveal engineering profile",
   hint: "to reveal the engineer",
