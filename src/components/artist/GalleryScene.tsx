@@ -64,7 +64,7 @@ function createEngine(canvas:HTMLCanvasElement,hall:Hall,initial:number,fail:()=
  const scratch=new Float32Array(30);
  let gone=false,visible=false,raf=0,last=0,slow=0,dpr=Math.min(window.devicePixelRatio||1,1.5);
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const camera={x:0,z:4.8},target={...camera};
+ const camera={x:0,z:2.2},target={...camera};
  function quad(a:V,b:V,c:V,d:V,fill:V,kind=0,tex:WebGLTexture|null=null){
   const verts=[a,b,c,a,c,d],uvs=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]];
   verts.forEach((v,i)=>{scratch.set(v,i*5);scratch.set(uvs[i],i*5+3);});
@@ -108,7 +108,7 @@ function createEngine(canvas:HTMLCanvasElement,hall:Hall,initial:number,fail:()=
   }else{camera.x=target.x;camera.z=target.z;}
   last=now;draw();if(moving&&!reduced)schedule();else last=0;
  }
- function focus(i:number){const a=frames[i];target.x=a?a.x:0;target.z=a?-2.45:4.8;schedule();}
+ function focus(i:number){const a=frames[i];target.x=a?a.x:0;target.z=a?-2.45:Math.max(2.2, 10.5/(Math.max(1,canvas.clientWidth)/Math.max(1,canvas.clientHeight))-Z*-1);schedule();}
  const images=frames.map((a,i)=>{
   const img=new Image();img.decoding="async";img.onload=()=>{
    if(gone)return;const tex=gl.createTexture();if(!tex){fail();return;}
