@@ -52,6 +52,7 @@ export default function CinemaIntro() {
               <h2 className="font-display text-3xl font-light leading-tight sm:text-4xl">Stories, on screen and on stage.</h2>
               <p className="about-copy text-[#8f83a3]">My interest in cinema and acting began during my school days. I am a self-taught actor and a member of the Kannada CARV Theatre Club, where I explore performance through theatre.</p>
               <p className="about-copy text-[#8f83a3]">I enjoy watching cinema, writing stories and short scripts, and bringing characters to life through acting. Quentin Tarantino is my favourite director.</p>
+              <div><Link href="#filmography" className="about-action-btn about-action-btn-primary">Explore filmography ↓</Link></div>
             </div>
             <motion.div className="pointer-events-none col-start-1 row-start-1 min-w-0 py-2 lg:pl-12 xl:pl-16" initial={false} animate={{ opacity: active ? 1 : 0, x: active ? 0 : 10, visibility: active ? "visible" : "hidden" }} transition={{ duration: 0.28 }} aria-hidden={!active}>
               <p className="mb-4 text-[10px] uppercase tracking-[0.22em] text-[#c4b5fd]">Identity / Cinema</p>
