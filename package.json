@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "artwork:prepare": "node scripts/prepare-artwork.mjs",
+    "predev": "npm run artwork:prepare",
+    "prebuild": "npm run artwork:prepare"
   },
   "dependencies": {
     "framer-motion": "^13.2.0",

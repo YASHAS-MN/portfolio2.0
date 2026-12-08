@@ -1,0 +1,290 @@
+[
+  {
+    "id": "hall-1",
+    "title": "Myth & contemplation",
+    "works": [
+      {
+        "id": "icarus",
+        "title": "Icarus",
+        "photos": [
+          "Drawings/Icarus/icarus.jpg",
+          "Drawings/Icarus/icarus-fall.jpg",
+          "Drawings/Icarus/icarus-wings.jpg",
+          "Drawings/Icarus/icarus1.jpg"
+        ]
+      },
+      {
+        "id": "krishna",
+        "title": "Krishna",
+        "photos": [
+          "Drawings/Krishna/krishna.jpg",
+          "Drawings/Krishna/k2.jpg",
+          "Drawings/Krishna/k3.jpg",
+          "Drawings/Krishna/k4.jpg",
+          "Drawings/Krishna/k6 (1).jpg",
+          "Drawings/Krishna/k7 (1).jpg",
+          "Drawings/Krishna/k8.jpg"
+        ]
+      },
+      {
+        "id": "monk",
+        "title": "Monk",
+        "photos": [
+          "Drawings/monk/monk.jpg",
+          "Drawings/monk/monk1.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-2",
+    "title": "Imagination",
+    "works": [
+      {
+        "id": "adhura",
+        "title": "Adhura",
+        "photos": [
+          "Drawings/adhura/adhura.jpg",
+          "Drawings/adhura/adhura1.jpg",
+          "Drawings/adhura/adhura2.jpg"
+        ]
+      },
+      {
+        "id": "cipher",
+        "title": "Cipher",
+        "photos": [
+          "Drawings/cipher/cipher (1).jpg",
+          "Drawings/cipher/cipher2.jpg"
+        ]
+      },
+      {
+        "id": "iraaday",
+        "title": "Iraaday",
+        "photos": [
+          "Drawings/iraaday/iraaday.jpg",
+          "Drawings/iraaday/i1.jpg",
+          "Drawings/iraaday/i2.jpg",
+          "Drawings/iraaday/i3.jpg",
+          "Drawings/iraaday/i4.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-3",
+    "title": "Personal studies",
+    "works": [
+      {
+        "id": "stree",
+        "title": "Stree",
+        "photos": [
+          "Drawings/Stree/IMG_20250918_155437_273.jpg",
+          "Drawings/Stree/IMG_20250914_193558_347.jpg",
+          "Drawings/Stree/IMG_20250915_215534_749.jpg",
+          "Drawings/Stree/IMG_20250917_082050_656.jpg",
+          "Drawings/Stree/IMG_20250917_092324_592.jpg",
+          "Drawings/Stree/IMG_20250918_155309_297.jpg"
+        ]
+      },
+      {
+        "id": "pookie",
+        "title": "Pookie",
+        "photos": [
+          "Drawings/pookie/pookie.jpg",
+          "Drawings/pookie/pookie1.jpg"
+        ]
+      },
+      {
+        "id": "yashas",
+        "title": "Yashas",
+        "photos": [
+          "Drawings/yashas/yashas_transfer_2026-12-08_001801.jpg",
+          "Drawings/yashas/yashas-pen_transfer_2026-12-08_001801.jpg",
+          "Drawings/yashas/yashas1_transfer_2026-12-08_001801.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-4",
+    "title": "Anime · I",
+    "works": [
+      {
+        "id": "anime-death-note",
+        "title": "Death Note",
+        "photos": [
+          "Drawings/anime/death-note/death-note.jpg",
+          "Drawings/anime/death-note/dn1.jpg",
+          "Drawings/anime/death-note/dn2.jpg"
+        ]
+      },
+      {
+        "id": "anime-madara",
+        "title": "Madara",
+        "photos": [
+          "Drawings/anime/madara/madara (1).jpg",
+          "Drawings/anime/madara/madara1.jpg",
+          "Drawings/anime/madara/madara2.jpg"
+        ]
+      },
+      {
+        "id": "anime-roger",
+        "title": "Roger vs Whitebeard",
+        "photos": [
+          "Drawings/anime/roger/rogervswhitebeard_transfer_2026-12-08_001941.jpg",
+          "Drawings/anime/roger/rvsw_transfer_2026-12-08_001941.jpg",
+          "Drawings/anime/roger/rwhitebeard_transfer_2026-12-08_001941.jpg",
+          "Drawings/anime/roger/rwhitebeardcolor_transfer_2026-12-08_001941.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-5",
+    "title": "Anime · II",
+    "works": [
+      {
+        "id": "anime-itachi",
+        "title": "Itachi",
+        "photos": [
+          "Drawings/anime/itachi.jpg"
+        ]
+      },
+      {
+        "id": "anime-luffy",
+        "title": "Luffy",
+        "photos": [
+          "Drawings/anime/luffy.jpg"
+        ]
+      },
+      {
+        "id": "anime-zoro",
+        "title": "Zoro",
+        "photos": [
+          "Drawings/anime/zoro.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-6",
+    "title": "Anime · III",
+    "works": [
+      {
+        "id": "anime-cyborg",
+        "title": "Cyborg",
+        "photos": [
+          "Drawings/anime/cyborg.jpg"
+        ]
+      },
+      {
+        "id": "anime-death-reaper",
+        "title": "Death Reaper",
+        "photos": [
+          "Drawings/anime/death-reaper.jpg"
+        ]
+      },
+      {
+        "id": "anime-samurai",
+        "title": "Samurai",
+        "photos": [
+          "Drawings/anime/samurai.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-7",
+    "title": "Anime · IV",
+    "works": [
+      {
+        "id": "anime-solo",
+        "title": "Solo",
+        "photos": [
+          "Drawings/anime/solo.jpg"
+        ]
+      },
+      {
+        "id": "anime-vagabond",
+        "title": "Vagabond",
+        "photos": [
+          "Drawings/anime/vagabond.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-8",
+    "title": "Independent works · I",
+    "works": [
+      {
+        "id": "singles-metro",
+        "title": "Metro",
+        "photos": [
+          "Drawings/singles/Metro.jpg"
+        ]
+      },
+      {
+        "id": "singles-nayana",
+        "title": "Nayana",
+        "photos": [
+          "Drawings/singles/Nayana.jpg"
+        ]
+      },
+      {
+        "id": "singles-albert-einstein",
+        "title": "Albert Einstein",
+        "photos": [
+          "Drawings/singles/albert_einstein.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-9",
+    "title": "Independent works · II",
+    "works": [
+      {
+        "id": "singles-aurelia",
+        "title": "Aurelia",
+        "photos": [
+          "Drawings/singles/aurelia.jpg"
+        ]
+      },
+      {
+        "id": "singles-bhudda",
+        "title": "Buddha",
+        "photos": [
+          "Drawings/singles/bhudda.jpg"
+        ]
+      },
+      {
+        "id": "singles-hot",
+        "title": "Hot",
+        "photos": [
+          "Drawings/singles/hot (1).jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hall-10",
+    "title": "Independent works · III",
+    "works": [
+      {
+        "id": "singles-hug",
+        "title": "Hug",
+        "photos": [
+          "Drawings/singles/hug (1).jpg"
+        ]
+      },
+      {
+        "id": "singles-mulakaath",
+        "title": "Mulakaath",
+        "photos": [
+          "Drawings/singles/mulakaath (1).jpg"
+        ]
+      }
+    ]
+  }
+]

@@ -1,7 +1,7 @@
-# Artwork archive
+# Exhibition assets
 
-Place optimised, web-ready copies of actual drawings in this folder, for example `sketch-001.webp`. Keep original high-resolution scans or photographs separately. Aim for faithful colours, straightened paper, and no destructive retouching. Use JPEG or WebP, with a long edge around 1600–2400 pixels for detail; choose quality based on the individual drawing.
+The original photographs live in `Drawings/`. Keep them unchanged. The curated room list and cover choices are in `src/data/gallery-manifest.json`. Run `npm run artwork:prepare` to generate WebP copies, or use `npm run dev` / `npm run build` (the pre-scripts do this automatically). Use these npm commands on deployment, not a bare `next build`.
 
-For each artwork, add an entry to `src/data/artwork.ts` with a unique id, title, medium, local URL starting with `/artwork/`, real image width and height, and descriptive alt text. Year and notes are optional. The gallery renders from this list, preserves the original aspect ratio and supports medium filters and a full-size viewer. Do not create sample entries without their actual images.
+The 768px version is for the active WebGL hall and archive previews; the up-to-2400px version is for the detail viewer. EXIF orientation is applied; no artwork is cropped, recoloured or retouched. The generated directory is ignored by Git.
 
-The gallery stays in its archive-in-progress state until the first real piece is added. For a small collection, local public assets avoid another storage service; if the archive grows substantially, migrate the originals or web copies to durable object storage/CDN and adapt the image configuration as needed.
+Room names and cover selection are provisional. Individual media and dates are intentionally omitted until confirmed. Photographs grouped into a work are shown as related views, not claimed to be chronological progress.
