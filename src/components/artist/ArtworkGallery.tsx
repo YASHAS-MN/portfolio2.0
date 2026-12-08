@@ -1,65 +1,47 @@
 "use client";
-
-import Image from "next/image";
-import { useRef, useState } from "react";
-import { X } from "lucide-react";
-import { artworks, type Artwork, type ArtMedium } from "@/data/artwork";
-
-const mediums: ArtMedium[] = ["Pen", "Pencil", "Colour pastel", "Mixed media"];
-
-export default function ArtworkGallery() {
-  const [filter, setFilter] = useState<ArtMedium | "All">("All");
-  const [selected, setSelected] = useState<Artwork | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const visible = filter === "All" ? artworks : artworks.filter((art) => art.medium === filter);
-
-  function open(art: Artwork) {
-    setSelected(art);
-    dialog.current?.showModal();
-  }
-
-  return (
-    <section id="artwork" className="relative section-padding scroll-mt-24" aria-labelledby="artwork-heading">
-      <div className="site-container">
-        <p className="eyebrow">// 01 — Retrospective</p>
-        <h2 id="artwork-heading" className="section-heading">The Sketchbook</h2>
-        {artworks.length === 0 ? (
-          <div className="border-y border-[#241633] py-12">
-            <p className="text-xs font-mono uppercase tracking-widest text-[#c4b5fd]">Archive in progress</p>
-            <p className="mt-3 max-w-xl text-[#8f83a3]">My drawings are being collected and digitised. Pen sketches, pencil drawings and colour pastel work will find their home here.</p>
-          </div>
-        ) : (
-          <>
-            <div className="mb-8 flex flex-wrap gap-3" role="group" aria-label="Filter artwork by medium">
-              {(["All", ...mediums] as const).filter((item) => item === "All" || artworks.some((art) => art.medium === item)).map((item) => (
-                <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)} className={`rounded-md border px-4 py-2 text-sm transition-colors ${filter === item ? "border-violet-400 text-[#ede9f5]" : "border-[#241633] text-[#8f83a3]"}`}>{item}</button>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {visible.map((art) => (
-                <button key={art.id} type="button" className="group block min-w-0 text-left focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => open(art)}>
-                  <div className="flex aspect-[4/5] items-center justify-center border border-[#241633] bg-[#08060d] p-3">
-                    <Image src={art.src} alt={art.alt} width={art.width} height={art.height} sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" className="h-full w-full object-contain" />
-                  </div>
-                  <span className="mt-3 block text-[#ede9f5]">{art.title}</span>
-                  <span className="block text-xs text-[#8f83a3]">{art.medium}{art.year ? ` · ${art.year}` : ""}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-      <dialog ref={dialog} onClose={() => setSelected(null)} onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }} className="fixed inset-0 m-auto max-h-[94dvh] w-[min(94vw,1000px)] overflow-y-auto border border-[#241633] bg-[#08060d] p-4 text-[#ede9f5] backdrop:bg-black/80" aria-label={selected?.title ?? "Artwork detail"}>
-        {selected && (
-          <div>
-            <button type="button" autoFocus onClick={() => dialog.current?.close()} aria-label="Close artwork" className="mb-3 ml-auto flex p-2"><X size={20} aria-hidden="true" /></button>
-            <Image src={selected.src} alt={selected.alt} width={selected.width} height={selected.height} sizes="94vw" className="mx-auto max-h-[72dvh] w-full object-contain" />
-            <h3 className="mt-4 text-xl">{selected.title}</h3>
-            <p className="text-sm text-[#8f83a3]">{selected.medium}{selected.year ? ` · ${selected.year}` : ""}</p>
-            {selected.notes && <p className="mt-3 text-[#8f83a3]">{selected.notes}</p>}
-          </div>
-        )}
-      </dialog>
-    </section>
-  );
+/* Pre-optimised WebP files; avoid an additional image transcoding pass. */
+/* eslint-disable @next/next/no-img-element */
+import { Component,lazy,Suspense,useCallback,useRef,useState,type ReactNode } from "react";
+import { artworkImage,artworks,halls,photoCount,type Artwork } from "@/data/artwork";
+import s from "./exhibition.module.css";
+const Scene=lazy(()=>import("./GalleryScene"));
+class SceneBoundary extends Component<{children:ReactNode;onFailure:()=>void},{failed:boolean}>{
+ state={failed:false};static getDerivedStateFromError(){return {failed:true};}
+ componentDidCatch(){this.props.onFailure();}
+ render(){return this.state.failed?null:this.props.children;}
+}
+export default function ArtworkGallery(){
+ const [mode,setMode]=useState<"entrance"|"gallery"|"archive">("entrance"),[hallIndex,setHallIndex]=useState(0),[focused,setFocused]=useState(-1),[failed,setFailed]=useState(false);
+ const [selected,setSelected]=useState<Artwork|null>(null),[photo,setPhoto]=useState(0),[zoom,setZoom]=useState(false),[filter,setFilter]=useState("all");
+ const dialog=useRef<HTMLDialogElement>(null),hall=halls[hallIndex];
+ const fail=useCallback(()=>{setFailed(true);setMode("archive");},[]);
+ function enter(){setFailed(false);setMode(window.matchMedia("(prefers-reduced-motion: reduce)").matches?"archive":"gallery");}
+ function open(work:Artwork){setSelected(work);setPhoto(0);setZoom(false);dialog.current?.showModal();}
+ function changeHall(i:number){setHallIndex((i+halls.length)%halls.length);setFocused(-1);}
+ function nextStop(d:number){const n=focused+d;if(n>=hall.works.length)changeHall(hallIndex+1);else if(n< -1)changeHall(hallIndex-1);else setFocused(n);}
+ function selectFrame(i:number){if(focused===i)open(hall.works[i]);else setFocused(i);}
+ function changePhoto(i:number){if(selected){setPhoto((i+selected.photos.length)%selected.photos.length);setZoom(false);}}
+ const visible=filter==="all"?artworks:halls.find(h=>h.id===filter)?.works??[];
+ return <section id="artwork" className={s.exhibition+" section-padding scroll-mt-24"} aria-labelledby="artwork-heading">
+  <div className="site-container">
+   <div className={s.heading}><div><p className={s.eyebrow}>YASHAS M N / PRIVATE EXHIBITION</p><h2 id="artwork-heading">The Infinite Gallery<span>.</span></h2><p>Drawings, memories and imagined worlds — collected on paper.</p></div><div className={s.count}><strong>{artworks.length}</strong> exhibits / {photoCount} photographs</div></div>
+   <div className={s.controls} aria-label="Exhibition view"><button type="button" aria-pressed={mode==="gallery"} onClick={enter}>3D exhibition</button><button type="button" aria-pressed={mode==="archive"} onClick={()=>setMode("archive")}>Artwork archive</button></div>
+   {mode==="entrance"&&<div className={s.entrance}><div className={s.door} aria-hidden="true"/><div className={s.welcome}><p className={s.eyebrow}>THE EXHIBITION IS OPEN</p><h3>Step inside.</h3><p>Walk through {halls.length} intimate halls. Approach an artwork, then look closer.</p><button type="button" className={s.primary} onClick={enter}>Enter the gallery →</button><button type="button" onClick={()=>setMode("archive")}>Browse without 3D</button></div></div>}
+   {mode==="gallery"&&<div className={s.gallery} tabIndex={0} aria-label="Guided exhibition; left and right arrows to move" onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();nextStop(e.key==="ArrowRight"?1:-1);}}}>
+    <div className={s.bar}><span>HALL {String(hallIndex+1).padStart(2,"0")} / {halls.length}</span><select aria-label="Jump to hall" value={hallIndex} onChange={e=>changeHall(Number(e.target.value))}>{halls.map((h,i)=><option key={h.id} value={i}>{String(i+1).padStart(2,"0")} — {h.title}</option>)}</select><button type="button" onClick={()=>setMode("entrance")}>Exit 3D</button></div>
+    <div className={s.stage}><SceneBoundary onFailure={fail}><Suspense fallback={<div className={s.loading}>Opening exhibition…</div>}><Scene hall={hall} focused={focused} onSelect={selectFrame} onFailure={fail}/></Suspense></SceneBoundary><div className={s.caption} aria-live="polite"><span>{focused<0?"ROOM OVERVIEW":"EXHIBIT "+(focused+1)}</span><strong>{focused<0?hall.title:hall.works[focused].title}</strong></div></div>
+    <div className={s.plaques}>{hall.works.map((w,i)=><button key={w.id} type="button" aria-pressed={focused===i} onClick={()=>selectFrame(i)}><span>{String(i+1).padStart(2,"0")}</span>{w.title}<small>{w.photos.length} {w.photos.length===1?"view":"views"}</small></button>)}</div>
+    <div className={s.walk}><button type="button" onClick={()=>nextStop(-1)}>← Previous</button><button type="button" onClick={()=>setFocused(-1)}>Room view</button>{focused>=0&&<button type="button" className={s.primary} onClick={()=>open(hall.works[focused])}>Inspect artwork ↗</button>}<button type="button" onClick={()=>nextStop(1)}>Next →</button></div>
+    <p className={s.hint}>Select a frame or its name to approach it. Select again to inspect. Jump between collections using the hall menu.</p>
+   </div>}
+   {mode==="archive"&&<div className={s.gallery}>{failed&&<p role="status" className={s.hint}>The 3D view could not run on this device. All artwork is available below.</p>}<div className={s.bar}><h3>Exhibition archive</h3><select aria-label="Filter by hall" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All collections</option>{halls.map(h=><option key={h.id} value={h.id}>{h.title}</option>)}</select></div><div className={s.archive}>{visible.map(w=><button key={w.id} type="button" onClick={()=>open(w)}><div><img src={artworkImage(w)} alt={w.title+" — artwork photograph"} loading="lazy" decoding="async"/></div><strong>{w.title}</strong><span>{w.photos.length} {w.photos.length===1?"view":"views"}</span></button>)}</div></div>}
+  </div>
+  <dialog ref={dialog} className={s.dialog} aria-label={selected?.title??"Artwork detail"} onClose={()=>{setSelected(null);setZoom(false);}} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}} onKeyDown={e=>{if(e.key==="ArrowLeft")changePhoto(photo-1);if(e.key==="ArrowRight")changePhoto(photo+1);}}>
+   {selected&&<div className={s.detail}><header><div><p className={s.eyebrow}>THE INFINITE GALLERY / ARTWORK</p><h3>{selected.title}</h3></div><button type="button" autoFocus aria-label="Close artwork" onClick={()=>dialog.current?.close()}>×</button></header>
+    <div className={s.bar}><button type="button" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}>{zoom?"Fit image":"Magnify +"}</button><span>{photo+1} / {selected.photos.length}</span></div>
+    <div className={s.viewer+(zoom?" "+s.zoom:"")}><img key={selected.id+photo} src={artworkImage(selected,photo,"detail")} alt={selected.title+" — photograph "+(photo+1)} decoding="async"/></div>
+    {selected.photos.length>1&&<div className={s.walk}><button type="button" aria-label="Previous photograph" onClick={()=>changePhoto(photo-1)}>←</button>{selected.photos.map((_,i)=><button key={i} type="button" aria-pressed={photo===i} aria-label={"View photograph "+(i+1)} onClick={()=>changePhoto(i)}>{i+1}</button>)}<button type="button" aria-label="Next photograph" onClick={()=>changePhoto(photo+1)}>→</button></div>}
+    <p className={s.hint}>Related photographs are presented as views, not assumed to be chronological.</p></div>}
+  </dialog>
+ </section>;
 }
