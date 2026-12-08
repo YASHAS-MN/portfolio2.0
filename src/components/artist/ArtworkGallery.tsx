@@ -1,65 +1,171 @@
 "use client";
-/* Pre-optimised WebP files; avoid an additional image transcoding pass. */
+
+/* The build creates small WebP previews and larger inspection copies. */
 /* eslint-disable @next/next/no-img-element */
-import { Component,lazy,Suspense,useCallback,useEffect,useRef,useState,type ReactNode } from "react";
-import { artworkImage,artworks,halls,photoCount,type Artwork } from "@/data/artwork";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { artworkImage, artworks, halls, photoCount, type Artwork } from "@/data/artwork";
+import ScrambleText from "@/components/home/ScrambleText";
 import s from "./exhibition.module.css";
-const Scene=lazy(()=>import("./GalleryScene"));
-class SceneBoundary extends Component<{children:ReactNode;onFailure:()=>void},{failed:boolean}>{
- state={failed:false};static getDerivedStateFromError(){return {failed:true};}
- componentDidCatch(){this.props.onFailure();}
- render(){return this.state.failed?null:this.props.children;}
-}
-export default function ArtworkGallery(){
- const [mode,setMode]=useState<"entrance"|"gallery"|"archive">("entrance"),[hallIndex,setHallIndex]=useState(0),[focused,setFocused]=useState(-1),[failed,setFailed]=useState(false);
- const [selected,setSelected]=useState<Artwork|null>(null),[photo,setPhoto]=useState(0),[zoom,setZoom]=useState(false),[filter,setFilter]=useState("all");
- const dialog=useRef<HTMLDialogElement>(null),stage=useRef<HTMLDivElement>(null),hall=halls[hallIndex];
- const [scrollWalk,setScrollWalk]=useState(true);
- const fail=useCallback(()=>{setFailed(true);setMode("archive");},[]);
- function enter(){setFailed(false);setMode(window.matchMedia("(prefers-reduced-motion: reduce)").matches?"archive":"gallery");}
- function open(work:Artwork){setSelected(work);setPhoto(0);setZoom(false);dialog.current?.showModal();}
- const changeHall=useCallback((i:number)=>{setHallIndex((i+halls.length)%halls.length);setFocused(-1);},[]);
- const nextStop=useCallback((d:number)=>{const n=focused+d;if(n>=hall.works.length)changeHall(hallIndex+1);else if(n< -1)changeHall(hallIndex-1);else setFocused(n);},[focused,hall.works.length,hallIndex,changeHall]);
- const wheelAt=useRef(0);
- useEffect(()=>{
-  const el=stage.current;
-  if(mode!=="gallery"||!scrollWalk||!el)return;
-  const walk=(event:WheelEvent)=>{
-   if(event.ctrlKey||event.metaKey||Math.abs(event.deltaY)<4)return;
-   const d=event.deltaY>0?1:-1;
-   // At the ends, release scrolling back to the page; never trap the visitor.
-   if((d<0&&hallIndex===0&&focused===-1)||(d>0&&hallIndex===halls.length-1&&focused===hall.works.length-1))return;
-   event.preventDefault();
-   const now=performance.now();
-   if(now-wheelAt.current<700)return;
-   wheelAt.current=now;nextStop(d);
+
+const indexOf = (work: Artwork) => artworks.findIndex(item => item.id === work.id);
+const fmt = (n: number) => String(n).padStart(2, "0");
+const total = artworks.length;
+const wrap = (n: number) => (n + total) % total;
+const offset = (i: number, active: number) => {
+  const d = i - active;
+  return d > total / 2 ? d - total : d < -total / 2 ? d + total : d;
+};
+
+export default function ArtworkGallery() {
+  const [active, setActive] = useState(0);
+  const [mode, setMode] = useState<"exhibition" | "archive">("exhibition");
+  const [filter, setFilter] = useState("all");
+  const [selected, setSelected] = useState<Artwork | null>(null);
+  const [photo, setPhoto] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const reduced = useReducedMotion();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+  const wheelAt = useRef(0);
+  const current = artworks[active];
+  const hall = halls.find(item => item.works.some(work => work.id === current.id))!;
+  const hallIndex = halls.indexOf(hall);
+  const change = useCallback((direction: number) => setActive(i => wrap(i + direction)), []);
+  const open = (work: Artwork) => {
+    setSelected(work); setPhoto(0); setZoom(false);
+    dialog.current?.showModal();
   };
-  el.addEventListener("wheel",walk,{passive:false});
-  return()=>el.removeEventListener("wheel",walk);
- },[mode,scrollWalk,hallIndex,focused,hall.works.length,nextStop]);
- function selectFrame(i:number){if(focused===i)open(hall.works[i]);else setFocused(i);}
- function changePhoto(i:number){if(selected){setPhoto((i+selected.photos.length)%selected.photos.length);setZoom(false);}}
- const visible=filter==="all"?artworks:halls.find(h=>h.id===filter)?.works??[];
- return <section id="artwork" className={s.exhibition+" section-padding scroll-mt-24"} aria-labelledby="artwork-heading">
-  <div className="site-container">
-   <div className={s.heading}><div><p className={s.eyebrow}>YASHAS M N / PRIVATE EXHIBITION</p><h2 id="artwork-heading">The Infinite Gallery<span>.</span></h2><p>Drawings, memories and imagined worlds — collected on paper.</p></div><div className={s.count}><strong>{artworks.length}</strong> exhibits / {photoCount} photographs</div></div>
-   <div className={s.controls} aria-label="Exhibition view"><button type="button" aria-pressed={mode==="gallery"} onClick={enter}>Spatial exhibition</button><button type="button" aria-pressed={mode==="archive"} onClick={()=>setMode("archive")}>Artwork archive</button></div>
-   {mode==="entrance"&&<div className={s.entrance}><div className={s.door} aria-hidden="true"/><div className={s.welcome}><p className={s.eyebrow}>THE EXHIBITION IS OPEN</p><h3>Step inside.</h3><p>A collection of {halls.length} halls. Enter the exhibition, walk among the drawings and look closer.</p><button type="button" className={s.primary} onClick={enter}>Enter the gallery →</button><button type="button" onClick={()=>setMode("archive")}>Browse archive</button></div></div>}
-   {mode==="gallery"&&<div className={s.gallery} tabIndex={0} aria-label="Guided exhibition; left and right arrows to move" onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();nextStop(e.key==="ArrowRight"?1:-1);}}}>
-    <div className={s.bar}><span>HALL {String(hallIndex+1).padStart(2,"0")} / {halls.length}</span><select aria-label="Jump to hall" value={hallIndex} onChange={e=>changeHall(Number(e.target.value))}>{halls.map((h,i)=><option key={h.id} value={i}>{String(i+1).padStart(2,"0")} — {h.title}</option>)}</select><button type="button" onClick={()=>setMode("entrance")}>Exit gallery</button></div>
-    <div ref={stage} className={s.stage}><SceneBoundary onFailure={fail}><Suspense fallback={<div className={s.loading}>Opening exhibition…</div>}><Scene key={hall.id} hall={hall} focused={focused} onSelect={selectFrame} onFailure={fail}/></Suspense></SceneBoundary><div className={s.caption} aria-live="polite"><span>{focused<0?"ROOM OVERVIEW":"EXHIBIT "+(focused+1)}</span><strong>{focused<0?hall.title:hall.works[focused].title}</strong></div></div>
-    <div className={s.plaques}>{hall.works.map((w,i)=><button key={w.id} type="button" aria-pressed={focused===i} onClick={()=>selectFrame(i)}><span>{String(i+1).padStart(2,"0")}</span>{w.title}<small>{w.photos.length} {w.photos.length===1?"view":"views"}</small></button>)}</div>
-    <div className={s.walk}><button type="button" onClick={()=>nextStop(-1)}>← Previous</button><button type="button" onClick={()=>setFocused(-1)}>Room view</button><button type="button" aria-pressed={scrollWalk} onClick={()=>setScrollWalk(v=>!v)}>{scrollWalk?"Scroll walk: on":"Scroll walk: off"}</button>{focused>=0&&<button type="button" className={s.primary} onClick={()=>open(hall.works[focused])}>Inspect artwork ↗</button>}<button type="button" onClick={()=>nextStop(1)}>Next →</button></div>
-    <p className={s.hint}>Select a frame or its name to approach it. Select again to inspect. Jump between collections using the hall menu. Scroll over the room to walk, or turn scroll walk off.</p>
-   </div>}
-   {mode==="archive"&&<div className={s.gallery}>{failed&&<p role="status" className={s.hint}>The spatial view could not run on this device. All artwork is available below.</p>}<div className={s.bar}><h3>Exhibition archive</h3><select aria-label="Filter by hall" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All collections</option>{halls.map(h=><option key={h.id} value={h.id}>{h.title}</option>)}</select></div><div className={s.archive}>{visible.map(w=><button key={w.id} type="button" onClick={()=>open(w)}><div><img src={artworkImage(w)} alt={w.title+" — artwork photograph"} loading="lazy" decoding="async"/></div><strong>{w.title}</strong><span>{w.photos.length} {w.photos.length===1?"view":"views"}</span></button>)}</div></div>}
-  </div>
-  <dialog ref={dialog} className={s.dialog} aria-label={selected?.title??"Artwork detail"} onClose={()=>{setSelected(null);setZoom(false);}} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}} onKeyDown={e=>{if(e.key==="ArrowLeft")changePhoto(photo-1);if(e.key==="ArrowRight")changePhoto(photo+1);}}>
-   {selected&&<div className={s.detail}><header><div><p className={s.eyebrow}>THE INFINITE GALLERY / ARTWORK</p><h3>{selected.title}</h3></div><button type="button" autoFocus aria-label="Close artwork" onClick={()=>dialog.current?.close()}>×</button></header>
-    <div className={s.bar}><button type="button" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}>{zoom?"Fit image":"Magnify +"}</button><span>{photo+1} / {selected.photos.length}</span></div>
-    <div className={s.viewer+(zoom?" "+s.zoom:"")}><img key={selected.id+photo} src={artworkImage(selected,photo,"detail")} alt={selected.title+" — photograph "+(photo+1)} decoding="async"/></div>
-    {selected.photos.length>1&&<div className={s.walk}><button type="button" aria-label="Previous photograph" onClick={()=>changePhoto(photo-1)}>←</button>{selected.photos.map((_,i)=><button key={i} type="button" aria-pressed={photo===i} aria-label={"View photograph "+(i+1)} onClick={()=>changePhoto(i)}>{i+1}</button>)}<button type="button" aria-label="Next photograph" onClick={()=>changePhoto(photo+1)}>→</button></div>}
-    <p className={s.hint}>Related photographs are presented as views, not assumed to be chronological.</p></div>}
-  </dialog>
- </section>;
+  const nextPhoto = (direction: number) => {
+    if (!selected) return;
+    setPhoto(i => (i + direction + selected.photos.length) % selected.photos.length);
+    setZoom(false);
+  };
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || mode !== "exhibition") return;
+    // Horizontal trackpad gestures walk the gallery. Vertical page scrolling is never captured.
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) < Math.max(12, Math.abs(e.deltaY))) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - wheelAt.current > 480) {
+        wheelAt.current = now; change(e.deltaX > 0 ? 1 : -1);
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [mode, change]);
+  const visible = filter === "all" ? artworks : halls.find(item => item.id === filter)?.works ?? [];
+  return (
+    <section id="artwork" className={s.exhibition + " section-padding scroll-mt-24"} aria-labelledby="artwork-heading">
+      <div className="site-container">
+        <div className={s.header}>
+          <div>
+            <p className="eyebrow">// 01 — Selected works</p>
+            <h2 id="artwork-heading" className="section-heading"><ScrambleText text="The Infinite Gallery" play duration={900} /></h2>
+            <p className={s.intro}>A collection of things imagined, observed and drawn by hand.</p>
+          </div>
+          <div className={s.viewSwitch} role="group" aria-label="Gallery view">
+            <button type="button" aria-pressed={mode === "exhibition"} onClick={() => setMode("exhibition")}>Exhibition</button>
+            <button type="button" aria-pressed={mode === "archive"} onClick={() => setMode("archive")}>Index <span>{fmt(total)}</span></button>
+          </div>
+        </div>
+      </div>
+      {mode === "exhibition" ? (
+        <div className={s.gallery}>
+          <div className={s.topline}>
+            <span className={s.collection}><i aria-hidden="true"/> ARTWORK / {fmt(hallIndex + 1)}</span>
+            <select aria-label="Jump to collection" value={hall.id} onChange={e => {
+              const next = halls.find(item => item.id === e.target.value);
+              if (next) setActive(indexOf(next.works[0]));
+            }}>
+              {halls.map((item, i) => <option key={item.id} value={item.id}>{fmt(i + 1)} / {item.title}</option>)}
+            </select>
+            <span className={s.sequence}>{fmt(active + 1)} <span>/</span> {fmt(total)}</span>
+          </div>
+          <div ref={stage} className={s.stage} tabIndex={0} aria-label="Spatial artwork exhibition. Use arrow keys to browse." onKeyDown={e => {
+            if (e.target !== e.currentTarget) return;
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); change(e.key === "ArrowRight" ? 1 : -1); }
+            if (e.key === "Enter") { e.preventDefault(); open(current); }
+          }} onPointerDown={e => {
+            suppressClick.current = false;
+            swipe.current = { x: e.clientX, y: e.clientY };
+          }} onPointerUp={e => {
+            if (!swipe.current) return;
+            const dx = e.clientX - swipe.current.x, dy = e.clientY - swipe.current.y;
+            swipe.current = null;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              suppressClick.current = true; change(dx < 0 ? 1 : -1);
+            }
+          }} onPointerCancel={() => { swipe.current = null; }}>
+            <div className={s.ambient} aria-hidden="true"/>
+            <div className={s.horizon} aria-hidden="true"/>
+            <div className={s.floor} aria-hidden="true"/>
+            <div className={s.number} aria-hidden="true">{fmt(active + 1)}</div>
+            <div className={s.space}>
+              {artworks.map((work, i) => {
+                const d = offset(i, active);
+                if (Math.abs(d) > 2) return null;
+                const direction = Math.sign(d);
+                return (
+                  <button key={work.id} type="button" tabIndex={d === 0 ? 0 : -1}
+                    aria-label={d === 0 ? "Inspect " + work.title : "Approach " + work.title}
+                    className={s.art + (d === 0 ? " " + s.active : "") + (Math.abs(d) === 2 ? " " + s.distant : "")}
+                    style={{
+                      transform: reduced ? `translate(-50%,-50%) translateX(${d * 53}vw) scale(${d === 0 ? 1 : .78})` :
+                        `translate(-50%,-50%) translate3d(${d * 33}vw, ${Math.abs(d) * 11}px, ${-Math.abs(d) * 220}px) rotateY(${-direction * 24}deg)`,
+                      opacity: d === 0 ? 1 : Math.abs(d) === 1 ? .57 : .19,
+                      zIndex: 3 - Math.abs(d)
+                    }}
+                    onClick={e => {
+                      if (suppressClick.current && e.detail !== 0) { suppressClick.current = false; return; }
+                      if (i === active) open(work); else setActive(i);
+                    }}>
+                    <span className={s.artImage}><img src={artworkImage(work)} alt={work.title + " — artwork photograph"} draggable={false} decoding="async" loading="eager"/></span>
+                    <span className={s.artLabel}><span>{fmt(i + 1)}</span>{work.title}<span>{fmt(work.photos.length)} VIEWS</span></span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className={s.sideLeft} aria-hidden="true"/><div className={s.sideRight} aria-hidden="true"/>
+            <button className={s.arrow + " " + s.previous} aria-label="Previous artwork" type="button" onClick={() => change(-1)}>←</button>
+            <button className={s.arrow + " " + s.next} aria-label="Next artwork" type="button" onClick={() => change(1)}>→</button>
+          </div>
+          <div className={s.info}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={current.id} className={s.artTitle} initial={reduced ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, y: -5 }} transition={{ duration: .18 }} aria-live="polite">
+                <span>{hall.title} <i/> {current.photos.length} {current.photos.length === 1 ? "photograph" : "photographs"}</span>
+                <h3>{current.title}</h3>
+              </motion.div>
+            </AnimatePresence>
+            <button type="button" className="about-action-btn about-action-btn-primary" onClick={() => open(current)}>Inspect artwork <span aria-hidden="true">↗</span></button>
+          </div>
+          <div className={s.timeline}>
+            <div className={s.track} role="group" aria-label="Select artwork">
+              {artworks.map((work, i) => <button type="button" key={work.id} aria-label={work.title} aria-current={i === active ? "true" : undefined} onClick={() => setActive(i)} className={i === active ? s.tickActive : ""}/>)}
+            </div>
+            <div className={s.footer}><span>← / → &nbsp;·&nbsp; SWIPE TO EXPLORE</span><span>{fmt(total)} WORKS &nbsp;/&nbsp; {photoCount} PHOTOGRAPHS</span></div>
+          </div>
+        </div>
+      ) : (
+        <div className="site-container">
+          <div className={s.archiveHeader}><p className="eyebrow">// Artwork index</p><select aria-label="Filter artworks" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All collections</option>{halls.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div>
+          <div className={s.archive}>
+            {visible.map(work => <button key={work.id} type="button" onClick={() => open(work)}><span className={s.archiveImage}><img src={artworkImage(work)} alt={work.title + " — artwork photograph"} loading="lazy" decoding="async"/></span><span className={s.archiveLabel}><small>{fmt(indexOf(work) + 1)}</small><strong>{work.title}</strong><span>↗</span></span></button>)}
+          </div>
+        </div>
+      )}
+      <dialog ref={dialog} className={s.dialog} aria-label={selected?.title ?? "Artwork viewer"} onClose={() => { setSelected(null); setZoom(false); }} onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }} onKeyDown={e => { if (e.key === "ArrowLeft") nextPhoto(-1); if (e.key === "ArrowRight") nextPhoto(1); }}>
+        {selected && <div className={s.detail}>
+          <header><div><p className="eyebrow">// Artwork {fmt(indexOf(selected) + 1)}</p><h3>{selected.title}</h3></div><button className={s.close} type="button" aria-label="Close artwork" onClick={() => dialog.current?.close()}>×</button></header>
+          <div className={s.detailControls}><span>{fmt(photo + 1)} / {fmt(selected.photos.length)}</span><button type="button" className="about-action-btn about-action-btn-secondary" aria-pressed={zoom} onClick={() => setZoom(v => !v)}>{zoom ? "Fit image" : "Magnify +"}</button></div>
+          <div className={s.viewer + (zoom ? " " + s.zoom : "")}><img key={selected.id + photo} src={artworkImage(selected, photo, "detail")} alt={selected.title + " — photograph " + (photo + 1)} decoding="async"/></div>
+          {selected.photos.length > 1 && <div className={s.photos}><button type="button" onClick={() => nextPhoto(-1)} aria-label="Previous photograph">←</button>{selected.photos.map((_, i) => <button type="button" key={i} aria-label={"View photograph " + (i + 1)} aria-pressed={photo === i} onClick={() => { setPhoto(i); setZoom(false); }}><img src={artworkImage(selected, i)} alt="" loading="lazy"/></button>)}<button type="button" onClick={() => nextPhoto(1)} aria-label="Next photograph">→</button></div>}
+        </div>}
+      </dialog>
+    </section>
+  );
 }
