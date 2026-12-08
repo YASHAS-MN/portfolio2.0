@@ -17,7 +17,6 @@ const portrait: PortraitConfig = {
     { id: "journey", text: "Since school", anchor: [480, 180], elbow: [305, 85], end: [285, 85], side: "left" },
     { id: "acting", text: "Self-taught actor", anchor: [530, 375], elbow: [675, 405], end: [720, 405], side: "right" },
     { id: "theatre", text: "Kannada CARV", anchor: [350, 565], elbow: [260, 485], end: [235, 485], side: "left" },
-    { id: "director", text: "Tarantino", anchor: [640, 660], elbow: [740, 580], end: [785, 580], side: "right" },
     { id: "writing", text: "Stories & scripts", anchor: [435, 960], elbow: [345, 880], end: [315, 880], side: "left" },
     { id: "cinema", text: "Cinema enthusiast", anchor: [550, 1170], elbow: [655, 1250], end: [700, 1250], side: "right" },
   ],
