@@ -54,7 +54,7 @@ export default function ArtistIntro() {
               <p className="about-copy text-[#8f83a3]">I have been drawn to art since childhood. I am a self-taught artist, and drawing is a way for me to explore and express what I see.</p>
               <p className="about-copy text-[#8f83a3]">Most of my work begins with pen or pencil on paper. I also explore colour through pastel sketches. This is a personal collection of that journey, from earlier drawings to the work I continue to create.</p>
               <div className="flex flex-wrap gap-3">
-                <Link href="#artwork" className="about-action-btn about-action-btn-primary">The Sketchbook ↓</Link>
+                <Link href="#artwork" className="about-action-btn about-action-btn-primary">Enter the Gallery ↓</Link>
               </div>
             </div>
             <motion.div className="pointer-events-none col-start-1 row-start-1 min-w-0 py-2 lg:pl-12 xl:pl-16" initial={false} animate={{ opacity: active ? 1 : 0, x: active ? 0 : 10, visibility: active ? "visible" : "hidden" }} transition={{ duration: 0.28 }} aria-hidden={!active}>

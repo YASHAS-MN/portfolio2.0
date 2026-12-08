@@ -1,18 +1,18 @@
-export type ArtMedium = "Pen" | "Pencil" | "Colour pastel" | "Mixed media";
+import manifest from "./gallery-manifest.json";
 
 export interface Artwork {
   id: string;
   title: string;
-  medium: ArtMedium;
-  /** Local URL, e.g. /artwork/my-sketch.webp */
-  src: string;
-  width: number;
-  height: number;
-  /** Describe the actual drawing, not the filename. */
-  alt: string;
-  year?: string;
-  notes?: string;
+  photos: string[];
 }
-
-/** Add entries only for real, digitised artwork. No sample or generated drawings. */
-export const artworks: Artwork[] = [];
+export interface Hall {
+  id: string;
+  title: string;
+  works: Artwork[];
+}
+export const halls: Hall[] = manifest;
+export const artworks = halls.flatMap((hall) => hall.works);
+export const photoCount = artworks.reduce((total, work) => total + work.photos.length, 0);
+export function artworkImage(work: Artwork, index = 0, size: "thumb" | "detail" = "thumb") {
+  return `/artwork/generated/${work.id}-${index + 1}-${size}.webp`;
+}
