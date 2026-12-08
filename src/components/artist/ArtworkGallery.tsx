@@ -27,6 +27,8 @@ export default function ArtworkGallery() {
   const reduced = useReducedMotion();
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const viewer = useRef<HTMLDivElement>(null);
+  useEffect(() => { viewer.current?.scrollTo(0, 0); }, [selected, photo, zoom]);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const wheelAt = useRef(0);
@@ -160,9 +162,9 @@ export default function ArtworkGallery() {
       )}
       <dialog ref={dialog} className={s.dialog} aria-label={selected?.title ?? "Artwork viewer"} onClose={() => { setSelected(null); setZoom(false); }} onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }} onKeyDown={e => { if (e.key === "ArrowLeft") nextPhoto(-1); if (e.key === "ArrowRight") nextPhoto(1); }}>
         {selected && <div className={s.detail}>
-          <header><div><p className="eyebrow">// Artwork {fmt(indexOf(selected) + 1)}</p><h3>{selected.title}</h3></div><button className={s.close} type="button" aria-label="Close artwork" onClick={() => dialog.current?.close()}>×</button></header>
+          <header><div><p className="eyebrow">// Artwork {fmt(indexOf(selected) + 1)}</p><h3>{selected.title}</h3></div><button className={s.close} type="button" aria-label="Close artwork" autoFocus onClick={() => dialog.current?.close()}>×</button></header>
           <div className={s.detailControls}><span>{fmt(photo + 1)} / {fmt(selected.photos.length)}</span><button type="button" className="about-action-btn about-action-btn-secondary" aria-pressed={zoom} onClick={() => setZoom(v => !v)}>{zoom ? "Fit image" : "Magnify +"}</button></div>
-          <div className={s.viewer + (zoom ? " " + s.zoom : "")}><img key={selected.id + photo} src={artworkImage(selected, photo, "detail")} alt={selected.title + " — photograph " + (photo + 1)} decoding="async"/></div>
+          <div ref={viewer} className={s.viewer + (zoom ? " " + s.zoom : "")}><img key={selected.id + photo} src={artworkImage(selected, photo, "detail")} alt={selected.title + " — photograph " + (photo + 1)} decoding="async"/></div>
           {selected.photos.length > 1 && <div className={s.photos}><button type="button" onClick={() => nextPhoto(-1)} aria-label="Previous photograph">←</button>{selected.photos.map((_, i) => <button type="button" key={i} aria-label={"View photograph " + (i + 1)} aria-pressed={photo === i} onClick={() => { setPhoto(i); setZoom(false); }}><img src={artworkImage(selected, i)} alt="" loading="lazy"/></button>)}<button type="button" onClick={() => nextPhoto(1)} aria-label="Next photograph">→</button></div>}
         </div>}
       </dialog>
