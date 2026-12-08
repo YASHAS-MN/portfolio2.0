@@ -8,3 +8,13 @@
 .dialog{position:fixed;inset:0;margin:auto;width:min(94vw,1050px);max-height:94dvh;padding:0;border:1px solid #5b4e3e;background:#100e0c;color:var(--paper);overflow:auto}.dialog::backdrop{background:#000d}.detail{padding:clamp(12px,3vw,30px)}.detail header{display:flex;align-items:center;justify-content:space-between;gap:12px}.detail h3{font:normal clamp(26px,4vw,42px) Georgia,serif;margin:6px 0 14px}.detail header button{font-size:24px;padding:6px 16px}.viewer{height:min(60dvh,680px);overflow:auto;background:#080808;display:grid;place-items:center}.viewer img{display:block;max-width:100%;max-height:100%;object-fit:contain;width:auto;height:auto}.zoom{display:block}.zoom img{width:180%;max-width:none;max-height:none;height:auto}.detail .hint{padding:0;margin-top:12px}
 @media(max-width:600px){.door{inset:12% 18% 0}.bar select{max-width:100%}.stage{aspect-ratio:4/3}.plaques button{padding:10px}.heading{gap:10px}.walk{gap:6px}.walk button{padding:10px}.archive{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}}
 @media(prefers-reduced-motion:reduce){.exhibition *{scroll-behavior:auto!important}}
+
+/* Architectural revision: give the scene priority over the control panel. */
+.stage{aspect-ratio:auto;height:clamp(430px,70svh,860px)}
+.gallery{overflow:hidden}
+.roomBar,.bar{background:#100e0c}
+.caption{align-items:flex-start;padding:72px clamp(18px,4vw,46px) 24px;background:linear-gradient(transparent,#0b0a09e6);z-index:2}
+.caption span{letter-spacing:.23em}
+.caption strong{font-size:clamp(24px,3.6vw,46px);letter-spacing:-.035em;line-height:1.05}
+.plaques button{background:#171512}
+@media(max-width:600px){.stage{height:62svh;min-height:380px}.caption{padding:44px 18px 18px}.caption strong{font-size:28px}}

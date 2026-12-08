@@ -1,0 +1,19 @@
+/* A spatial exhibition with perspective surfaces and compositor-driven camera movement.
+   Keep the display panels flat internally to avoid intersecting 3D compositor layers. */
+.stage{position:absolute;inset:0;overflow:hidden;background:#151412;perspective-origin:50% 50%;isolation:isolate}
+.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform 1.65s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.structure{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.plane{position:absolute;left:0;top:0;transform-style:preserve-3d;backface-visibility:visible}
+.wall{background:radial-gradient(ellipse at 50% 30%,#9a8f7f 0,#66615a 28%,#3f3b36 65%,#242320 100%);box-shadow:inset 0 0 100px #16151599}
+.floor{background:radial-gradient(ellipse at 50% 42%,#cbb48b44,transparent 48%),repeating-linear-gradient(90deg,transparent 0 199px,#0707074f 200px 201px),repeating-linear-gradient(0deg,transparent 0 199px,#0707074f 200px 201px),linear-gradient(100deg,#292725,#514b44 50%,#292725);box-shadow:inset 0 0 140px #08080899}
+.ceiling{background:linear-gradient(90deg,#151414,#292724 50%,#151414)}
+.rib{background:linear-gradient(90deg,#1a1918,#46413b 45%,#211f1d);box-shadow:inset 0 0 18px #0a0908}
+.light{background:#ffe5b3;box-shadow:0 0 14px #ffdd95,0 0 40px #ffd18a66}
+.end{background:radial-gradient(ellipse at 50% 40%,#d9c8a8,#71665b 42%,#383531 85%)}
+.panel{transform-style:flat;background:radial-gradient(ellipse at 50% 16%,#d8c7a8,#a49a89 34%,#6b6459 67%,#383631 100%);box-shadow:inset 0 0 45px #3b302a66,10px 15px 25px #15120d55}
+.panel .frame,.panel .frame:hover{position:absolute;top:12%;left:10%;width:80%;height:67%;padding:12px;background:linear-gradient(125deg,#b79a68,#4c3924 28%,#997c4f 70%,#332518);box-shadow:12px 14px 28px #16110c88,inset 0 0 0 2px #281f15;border:0;cursor:pointer}
+.frame img{width:100%;height:100%;object-fit:contain;background:#e5dbc8;padding:8px;display:block}
+.panel .frame:hover{outline:2px solid #ead9b4}
+.plaque{position:absolute;bottom:8%;left:13%;right:13%;text-align:center;padding:8px 4px;background:#302d27;color:#dfc69e;font-size:12px;letter-spacing:1.3px;text-transform:uppercase;line-height:1.3}
+.vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px #0007;z-index:1}
+@media(prefers-reduced-motion:reduce){.world{transition:none}}
