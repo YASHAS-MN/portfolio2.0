@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Nav from "@/components/Nav";
 import Effects from "@/components/Effects";
+import Preloader from "@/components/Preloader";
 import "./globals.css";
 
 // Same three typefaces as before, self-hosted (SIL OFL, licences in ./fonts) so the
@@ -55,11 +56,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${oxanium.variable} ${jetBrainsMono.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${oxanium.variable} ${jetBrainsMono.variable} ${spaceGrotesk.variable}`}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        <script dangerouslySetInnerHTML={{ __html: "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-reveal')" }} />
       </head>
       <body className="antialiased">
+        <Preloader />
         <Effects />
         <Nav />
         {children}

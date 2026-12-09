@@ -29,6 +29,18 @@ export default function Effects() {
       });
     }
 
+    // Section headings wipe in the first time they scroll into view.
+    const seen = new WeakSet<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.setAttribute("data-in", ""); io.unobserve(en.target); } });
+    }, { threshold: 0, rootMargin: "0px 0px -12% 0px" });
+    const scan = () => document.querySelectorAll(".section-heading").forEach((h) => {
+      if (!seen.has(h)) { seen.add(h); io.observe(h); }
+    });
+    scan();
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+
     const updateBar = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? window.scrollY / max : 0;
@@ -87,6 +99,8 @@ export default function Effects() {
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      mo.disconnect();
       lenis?.destroy();
       document.documentElement.classList.remove("has-cursor");
       window.removeEventListener("pointermove", onMove);

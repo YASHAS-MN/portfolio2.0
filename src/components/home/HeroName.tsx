@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { waitForPreload } from "@/lib/preload-gate";
 import { createParticleName, type ParticleNameHandle } from "./particle-name";
 
 const NAME = "YASHAS M N";
@@ -52,6 +53,7 @@ export default function HeroName() {
       } catch {
         /* fall through with whatever font resolved */
       }
+      await waitForPreload();
       if (cancelled) return;
       if (reduceMotion) { setMode("fallback"); return; }
 
