@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CinemaIntro from "@/components/cinema/CinemaIntro";
 import Filmography from "@/components/cinema/Filmography";
+import ScreenDiary from "@/components/cinema/ScreenDiary";
 
 export const metadata: Metadata = {
   title: "Cinema — Yashas M N",
@@ -12,6 +13,7 @@ export default function Page() {
     <main className="min-h-screen">
       <CinemaIntro />
       <Filmography />
+      <ScreenDiary />
     </main>
   );
 }
