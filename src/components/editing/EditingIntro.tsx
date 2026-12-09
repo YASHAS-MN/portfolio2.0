@@ -7,7 +7,7 @@ import PolymathPortrait, { type PortraitConfig } from "@/components/home/Polymat
 import ScrambleText from "@/components/home/ScrambleText";
 
 const portrait: PortraitConfig = {
-  src: "https://v3b.fal.media/files/b/0ab5b5a4/4XYwn8kZxq5ELT64uoqCn_creative_editor_in_straw_fedora.png",
+  src: "/portraits/editing.webp",
   width: 1055,
   height: 1491,
   id: "editing-portrait",

@@ -7,7 +7,7 @@ import PolymathPortrait, { type PortraitConfig } from "@/components/home/Polymat
 import ScrambleText from "@/components/home/ScrambleText";
 
 const portrait: PortraitConfig = {
-  src: "https://v3b.fal.media/files/b/0ab5afd2/Hyy-hQK78ab1s1NbxhanY_a_clean_cutout_portrait_on_a_transparent_backgroun.png",
+  src: "/portraits/music.webp",
   width: 941,
   height: 1672,
   id: "music-portrait",
