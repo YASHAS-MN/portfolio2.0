@@ -138,8 +138,8 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 border-t border-[rgba(139,92,246,0.08)]">
-          <span className="font-mono text-xs text-[#8f83a3]/40">&copy; 2026 Yashas M N. Built with Next.js</span>
-          <span className="text-xs text-[#8f83a3]/60">Bengaluru, India</span>
+          <span className="text-xs text-[#8f83a3]">&copy; 2026 Yashas M N</span>
+          <span className="text-xs text-[#8f83a3]">Bengaluru, India</span>
         </div>
       </div>
     </footer>

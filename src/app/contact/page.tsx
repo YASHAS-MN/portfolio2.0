@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Contact — Yashas M N" };
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen flex flex-col justify-center">
+    <main className="flex min-h-screen flex-col justify-center [&>footer]:border-t-0" style={{ background: "rgba(5,3,8,0.85)" }}>
       <Footer />
     </main>
   );

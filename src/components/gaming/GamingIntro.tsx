@@ -41,8 +41,7 @@ export default function GamingIntro() {
         {active && <motion.div key="gaming-scrim" className="pointer-events-none fixed inset-0 z-30 hidden bg-black/30 backdrop-blur-[5px] lg:block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true" />}
       </AnimatePresence>
       <div className="site-container relative">
-        <Link href="/#polymath" className="eyebrow inline-block mb-8">← Return to the Polymath</Link>
-        <p className="eyebrow">The Polymath</p>
+        <Link href="/#polymath" className="eyebrow inline-block mb-8">← All disciplines</Link>
         <h1 id="gaming-heading" className="section-heading"><ScrambleText text="Gaming" play duration={900} /></h1>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,0.95fr)] xl:gap-20">
           <div className="relative flex min-w-0 justify-center lg:justify-end" style={{ zIndex: active ? 41 : 1 }}>
@@ -54,7 +53,7 @@ export default function GamingIntro() {
               <h2 className="font-display text-3xl font-light leading-tight sm:text-4xl">Playing for the experience.</h2>
               <p className="about-copy text-[#8f83a3]">My interest in mobile games began in high school. Since then, I have explored everything from fighting games and battle royales to strategy and logic puzzles.</p>
               <p className="about-copy text-[#8f83a3]">I play for my own enjoyment and experience, not professionally. The milestones here are personal achievements from the games I have spent time with.</p>
-              <div><Link href="#gaming-records" className="about-action-btn about-action-btn-primary">Explore gaming milestones ↓</Link></div>
+              <div><Link href="#gaming-records" className="about-action-btn about-action-btn-primary">Explore gaming milestones</Link></div>
             </div>
             <motion.div className="pointer-events-none col-start-1 row-start-1 min-w-0 py-2 lg:pl-12 xl:pl-16" initial={false} animate={{ opacity: active ? 1 : 0, x: active ? 0 : 10, visibility: active ? "visible" : "hidden" }} transition={{ duration: 0.28 }} aria-hidden={!active}>
               <p className="mb-4 text-[10px] uppercase tracking-[0.22em] text-[#c4b5fd]">Identity / Gaming</p>

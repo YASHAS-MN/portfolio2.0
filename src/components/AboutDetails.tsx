@@ -129,7 +129,7 @@ export default function AboutDetails() {
 
       <div className="site-container relative">
         <motion.p initial="hidden" whileInView="visible" viewport={{ once:true }} variants={blurReveal} transition={{ duration:0.4 }} className="eyebrow" aria-hidden="true">
-          Background
+          About
         </motion.p>
         <motion.h2 id="about-details-heading" initial="hidden" whileInView="visible" viewport={{ once:true }} variants={blurReveal} transition={{ duration:0.4, delay:0.06 }} className="section-heading">
           Background
@@ -152,7 +152,7 @@ export default function AboutDetails() {
               <span className="font-mono" style={{ fontSize:"14px", color:"#8f83a3" }}>CGPA:</span>
               <span className="font-mono font-semibold" style={{ fontSize:"16px", color:"#8b5cf6" }}>8.74</span>
             </div>
-            <span className="info-card-hint">click to expand <span aria-hidden="true">›</span></span>
+            <span className="info-card-hint">View details <span aria-hidden="true">›</span></span>
           </motion.div>
 
           {/* Certifications */}
@@ -170,7 +170,7 @@ export default function AboutDetails() {
                 </li>
               ))}
             </ul>
-            <span className="info-card-hint">click to expand <span aria-hidden="true">›</span></span>
+            <span className="info-card-hint">View details <span aria-hidden="true">›</span></span>
           </motion.div>
 
           {/* Beyond code */}
@@ -191,7 +191,7 @@ export default function AboutDetails() {
                 PR Head at Kannada CARV
               </li>
             </ul>
-            <span className="info-card-hint">click to expand <span aria-hidden="true">›</span></span>
+            <span className="info-card-hint">View details <span aria-hidden="true">›</span></span>
           </motion.div>
         </div>
       </div>

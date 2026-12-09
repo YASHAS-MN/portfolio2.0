@@ -369,12 +369,12 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
       </motion.div>
 
       <p
-        className="relative z-10 mt-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#8f83a3] transition-opacity duration-300 lg:text-right"
+        className="relative z-10 mt-6 text-center text-[13px] tracking-wide text-[#8f83a3] transition-opacity duration-300 lg:text-right"
         style={{ opacity: !animating && !active ? 1 : 0 }}
         aria-hidden="true"
       >
-        <span className="pointer-coarse:hidden">hover</span>
-        <span className="hidden pointer-coarse:inline">tap</span> {hint}
+        <span className="pointer-coarse:hidden">Hover</span>
+        <span className="hidden pointer-coarse:inline">Tap</span> {hint}
       </p>
     </div>
   );

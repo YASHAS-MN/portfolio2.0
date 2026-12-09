@@ -204,11 +204,10 @@ p, li, a, td, th, label, input, textarea, select, button {
   margin-top: 18px;
   padding-top: 12px;
   border-top: 1px solid rgba(139, 92, 246, 0.08);
-  color: rgba(143, 131, 163, 0.45);
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: #8f83a3;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.01em;
 }
 
 .info-modal-title,
@@ -287,10 +286,9 @@ p, li, a, td, th, label, input, textarea, select, button {
 
 .skill-detail-kicker {
   color: #8f83a3;
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.01em;
 }
 
 .skill-detail-card h3 {
@@ -397,11 +395,11 @@ p, li, a, td, th, label, input, textarea, select, button {
   min-height: 44px;
   padding: 11px 18px;
   border-radius: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
   text-decoration: none;
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
@@ -630,3 +628,5 @@ body { overflow-x: clip; }
 /* Cinema portrait facts follow the same HUD typography as the other disciplines. */
 #cinema-portrait-disciplines .portrait-fact { font-size: 11px; }
 @media (min-width: 1024px) { #cinema-portrait-disciplines .portrait-fact { font-size: 3.1cqw; } }
+
+html, body { overflow-x: clip; }

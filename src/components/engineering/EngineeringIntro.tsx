@@ -42,8 +42,7 @@ export default function EngineeringIntro() {
         {active && <motion.div key="engineering-scrim" className="pointer-events-none fixed inset-0 z-30 hidden bg-black/30 backdrop-blur-[5px] lg:block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true" />}
       </AnimatePresence>
       <div className="site-container relative">
-        <Link href="/#polymath" className="eyebrow inline-block mb-8">← Return to the Polymath</Link>
-        <p className="eyebrow">The Polymath</p>
+        <Link href="/#polymath" className="eyebrow inline-block mb-8">← All disciplines</Link>
         <h1 id="engineering-heading" className="section-heading"><ScrambleText text="Engineering" play duration={900} /></h1>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,0.95fr)] xl:gap-20">
           <div className="relative flex min-w-0 justify-center lg:justify-end" style={{ zIndex: active ? 41 : 1 }}>
@@ -56,8 +55,8 @@ export default function EngineeringIntro() {
               <p className="about-copy text-[#8f83a3]">I am pursuing a B.E. in Computer Science and Engineering — Cyber Security at R.V. College of Engineering, Bengaluru. My interests span AI, machine learning, cybersecurity, software engineering, system design, databases, networks and operating systems.</p>
               <p className="about-copy text-[#8f83a3]">I connect theory with practical implementation, exploring how systems can be designed, secured, scaled and maintained beyond the prototype stage.</p>
               <div className="flex flex-wrap gap-3">
-                <Link href="#skills" className="about-action-btn about-action-btn-secondary">Tech Stack ↓</Link>
-                <Link href="#projects" className="about-action-btn about-action-btn-primary">Projects ↓</Link>
+                <Link href="#skills" className="about-action-btn about-action-btn-secondary">Tech Stack</Link>
+                <Link href="#projects" className="about-action-btn about-action-btn-primary">Projects</Link>
                 <ResumeDownload className="about-action-btn about-action-btn-secondary" />
               </div>
             </div>

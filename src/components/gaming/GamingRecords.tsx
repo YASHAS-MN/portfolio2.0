@@ -29,8 +29,8 @@ export default function GamingRecords() {
       </article>
       <div className={s.tableHead}><span>GAME / CATEGORY</span><span>PERSONAL MILESTONE</span></div>
       <div className={s.records}>
-        {gamingRecords.map((game,i)=><article key={game.id} className={s.record}>
-          <div className={s.identity}><span className={s.serial}>{String(i+2).padStart(2,"0")}</span><Mark kind={game.symbol}/><div><h3>{game.title}</h3><p>{game.category}</p></div></div>
+        {gamingRecords.map((game)=><article key={game.id} className={s.record}>
+          <div className={s.identity}><Mark kind={game.symbol}/><div><h3>{game.title}</h3><p>{game.category}</p></div></div>
           <div className={s.achievement}><strong>{game.value}</strong><span>{game.description}</span></div>
         </article>)}
       </div>
