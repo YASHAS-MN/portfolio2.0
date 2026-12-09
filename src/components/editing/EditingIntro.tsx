@@ -40,9 +40,9 @@ export default function EditingIntro() {
         <div className={s.hero}>
           <div className={s.portrait} style={{zIndex:active?41:1}} onPointerEnter={e=>{if(e.pointerType==="mouse")setHovered(true);}} onPointerLeave={e=>{if(e.pointerType==="mouse")setHovered(false);}} onKeyDown={e=>{if(e.key==="Escape"){setHovered(false);setPinned(false);setFocused(false);}}}>
             <div className={s.glow} aria-hidden="true"/>
-            <motion.div initial={reduced?false:{opacity:0,clipPath:"inset(0 0 100% 0)"}} whileInView={{opacity:1,clipPath:"inset(0 0 0% 0)"}} viewport={{once:true,amount:.2}} transition={{duration:reduced?0:1.05,ease:"easeOut"}} className={s.photo}>
-              <Image src="https://v3b.fal.media/files/b/0ab5b045/vGyHFGxPno1JWkZmxois7_open_arms_hat_wearing_portrait.png" alt="Yashas M N, wearing a hat and dark overshirt with arms outstretched" width={1672} height={941} unoptimized sizes="(min-width:1024px) 720px, 94vw" className="block h-auto w-full object-contain"/>
-            </motion.div>
+            <div className={s.photo}>
+              <Image src="https://v3b.fal.media/files/b/0ab5b045/vGyHFGxPno1JWkZmxois7_open_arms_hat_wearing_portrait.png" alt="Yashas M N, wearing a hat and dark overshirt with arms outstretched" width={1672} height={941} unoptimized loading="eager" fetchPriority="high" sizes="(min-width:1024px) 720px, 94vw" className="block h-auto w-full object-contain"/>
+            </div>
             <button type="button" className={s.trigger} aria-label="Reveal editing profile" aria-expanded={active} aria-controls="editing-profile" onFocus={e=>{if(e.currentTarget.matches(":focus-visible"))setFocused(true);}} onBlur={()=>setFocused(false)} onClick={()=>{if(active){setPinned(false);setHovered(false);setFocused(false);}else setPinned(true);}}/>
             <AnimatePresence>{active&&<motion.div className={s.hud} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} aria-hidden="true">
               <svg viewBox="0 0 100 100" preserveAspectRatio="none">{facts.map((f,i)=><g key={f.label}><motion.path d={`M ${f.x} ${f.y} L ${f.ex+(f.side==="left"?5:-5)} ${f.ey} H ${f.ex}`} fill="none" stroke="#c7b6ee" strokeWidth=".24" initial={{pathLength:0}} animate={{pathLength:1}} transition={{duration:reduced?0:.4,delay:reduced?0:i*.06}}/><ellipse cx={f.x} cy={f.y} rx=".6" ry="1" fill="#f4efff"/></g>)}</svg>
