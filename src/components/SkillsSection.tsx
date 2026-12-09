@@ -128,7 +128,13 @@ export default function SkillsSection() {
         <div className="flex flex-col gap-10 xl:gap-8">
           {skillGroups.map((group, gi) => (
             <motion.div key={group.importAlias} initial="hidden" whileInView="visible" viewport={{ once:true, margin:"-40px" }} variants={blurReveal} transition={{ duration:0.45, delay:gi*0.07 }} className="xl:grid xl:grid-cols-[minmax(300px,0.3fr)_minmax(0,1fr)] xl:items-start xl:gap-10">
-              <h3 className="mb-5 text-[15px] font-medium tracking-wide text-[#c4b5fd] xl:mb-0" style={{ fontFamily: BODY_FONT }}>{group.category}</h3>
+              {/* Import statement header */}
+              <code className="font-mono block mb-5 xl:mb-0 break-words" style={{ fontSize:"15px" }} aria-hidden="true">
+                <span style={{ color:"rgba(143,131,163,0.5)" }}>import </span>
+                <span style={{ color:"rgba(143,131,163,0.5)" }}>{"{ "}</span>
+                <span className="font-semibold" style={{ color:"#8b5cf6" }}>{group.importAlias}</span>
+                <span style={{ color:"rgba(143,131,163,0.5)" }}>{" }"}</span>
+              </code>
 
               <div className="flex flex-wrap gap-3" role="list" aria-label={`${group.category} skills`}>
                 {group.skills.map((skill) => (
