@@ -33,6 +33,7 @@ export const recordings = [
     "id": "1xE7YA0_xwM4hK0hgHBx0CPvv8BHlDZg7",
     "title": "Zara Zara",
     "sourceName": "zara-zara",
+    "url": "https://drive.google.com/file/d/1xE7YA0_xwM4hK0hgHBx0CPvv8BHlDZg7/view?usp=drivesdk",
     "format": "video/mpeg"
   }
 ] as const;
