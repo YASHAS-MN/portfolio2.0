@@ -129,6 +129,7 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
   const [done, setDone] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
+  const [rawFallback, setRawFallback] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -278,7 +279,6 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
           <Image
             ref={setImg}
             src={src}
-            unoptimized={src.startsWith("https://")}
             alt="Yashas M N"
             width={width}
             height={height}
@@ -286,7 +286,12 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
             loading={isHome ? "lazy" : "eager"}
             fetchPriority={isHome ? "auto" : "high"}
             onLoad={() => setImgReady(true)}
-            onError={() => { setImageFailed(true); setAnimating(false); setDone(true); }}
+            onError={() => {
+              // Optimizer could not fetch a remote image: retry once with the original file.
+              if (src.startsWith("https://") && !rawFallback) { setRawFallback(true); return; }
+              setImageFailed(true); setAnimating(false); setDone(true);
+            }}
+            unoptimized={rawFallback}
             className="h-auto w-full object-contain"
             style={{ opacity: imageFailed || animating ? 0 : 1, transition: animating ? "none" : "opacity 0.3s ease" }}
           />
