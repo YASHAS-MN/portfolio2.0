@@ -1,5 +1,5 @@
 // Titles are derived from the supplied Drive filenames. No dates, durations or song credits inferred.
-export const fluteFolder = "https://drive.google.com/drive/folders/1kEZzYBFtdy_g9NaVWX-ERZq-j51CfPnL";
+export const fluteFolder = "https://drive.google.com/drive/folders/1kEZzYBFtdy_g9NaVWX-ERZq-j51CfPnL?usp=sharing";
 export const recordings = [
   {
     "id": "1kuk1La3VeTMFh1HuKi6Q6shGTTwg-3xj",
@@ -33,7 +33,6 @@ export const recordings = [
     "id": "1xE7YA0_xwM4hK0hgHBx0CPvv8BHlDZg7",
     "title": "Zara Zara",
     "sourceName": "zara-zara",
-    "url": "https://drive.google.com/file/d/1xE7YA0_xwM4hK0hgHBx0CPvv8BHlDZg7/view?usp=drivesdk",
     "format": "video/mpeg"
   }
 ] as const;
