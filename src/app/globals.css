@@ -630,3 +630,19 @@ body { overflow-x: clip; }
 @media (min-width: 1024px) { #cinema-portrait-disciplines .portrait-fact { font-size: 3.1cqw; } }
 
 html, body { overflow-x: clip; }
+
+/* ── Motion layer ─────────────────────────── */
+.scroll-line { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 90; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #6d28d9, #a78bfa); pointer-events: none; }
+.route-curtain { position: fixed; inset: 0; z-index: 95; transform-origin: top; background: radial-gradient(ellipse at 50% 40%, #2a1259 0%, #0a0414 70%); pointer-events: none; }
+.cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 200ms ease; display: none; }
+.has-cursor .cursor-dot, .has-cursor .cursor-ring { display: block; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #c4b5fd; }
+.cursor-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 1px solid rgba(167, 139, 250, 0.55); transition: opacity 200ms ease, background-color 200ms ease, border-color 200ms ease; }
+.cursor-ring.is-hot { background: rgba(139, 92, 246, 0.14); border-color: rgba(196, 181, 253, 0.9); }
+.cursor-ring.is-down { background: rgba(139, 92, 246, 0.3); }
+.has-cursor, .has-cursor a, .has-cursor button, .has-cursor [role='button'] { cursor: none; }
+.about-action-btn[data-mag-active] { transition: none; }
+@media (prefers-reduced-motion: reduce) { .route-curtain { display: none; } }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }

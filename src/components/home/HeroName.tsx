@@ -143,9 +143,17 @@ export default function HeroName() {
 
         {mode === "canvas" && (
           <>
+            <div
+              className="hero-prompt pointer-events-none absolute left-1/2 -translate-x-1/2 font-mono text-[#8f83a3]"
+              style={{ top: "calc(var(--name-top, 0.42) * 100% - 3.25rem)", fontSize: "15px", letterSpacing: "0.08em" }}
+              aria-hidden="true"
+            >
+              {"> whoami"}
+            </div>
+
             {!touched && (
-              <p className="hero-hint pointer-events-none absolute bottom-36 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] tracking-wide text-[#8f83a3]/80" aria-hidden="true">
-                <span className="pointer-coarse:hidden">Move your cursor over the name</span>
+              <p className="hero-hint pointer-events-none absolute bottom-36 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.16em] text-[#8f83a3]/70 " aria-hidden="true">
+                <span className="pointer-coarse:hidden">move your cursor over the name</span>
                 <span className="hidden pointer-coarse:inline">touch the name</span>
               </p>
             )}
@@ -158,7 +166,7 @@ export default function HeroName() {
           aria-hidden="true"
         >
           <span className="hero-cue-line" />
-          <span className="mt-3 text-[12px] tracking-wide text-[#a78bfa]/80">Scroll</span>
+          <span className="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#8b5cf6]/70">scroll</span>
         </div>
       </div>
     </section>

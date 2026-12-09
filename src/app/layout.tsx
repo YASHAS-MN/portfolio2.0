@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Nav from "@/components/Nav";
+import Effects from "@/components/Effects";
 import "./globals.css";
 
 // Same three typefaces as before, self-hosted (SIL OFL, licences in ./fonts) so the
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
       <body className="antialiased">
+        <Effects />
         <Nav />
         {children}
       </body>
