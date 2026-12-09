@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import DisciplinePage from "@/components/DisciplinePage";
+import MusicIntro from "@/components/music/MusicIntro";
 
-export const metadata: Metadata = { title: "Music — Yashas M N" };
+export const metadata: Metadata = {
+  title: "Music — Yashas M N",
+  description: "A personal, self-taught journey with music and the flute.",
+};
 
 export default function Page() {
-  return <DisciplinePage title="Music" />;
+  return (
+    <main className="min-h-screen">
+      <MusicIntro />
+    </main>
+  );
 }
