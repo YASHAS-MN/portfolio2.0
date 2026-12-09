@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "artwork:prepare": "node scripts/prepare-artwork.mjs",
-    "predev": "npm run artwork:prepare",
-    "prebuild": "npm run artwork:prepare"
+    "predev": "npm run artwork:prepare && npm run portraits:prepare",
+    "prebuild": "npm run artwork:prepare && npm run portraits:prepare",
+    "portraits:prepare": "node scripts/prepare-portraits.mjs"
   },
   "dependencies": {
     "framer-motion": "^13.2.0",

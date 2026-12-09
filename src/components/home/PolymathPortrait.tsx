@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+/* eslint-disable @next/next/no-img-element */
+import { AnimatePresence, motion } from "framer-motion";
 
 const IMG_W = 1089;
 const IMG_H = 1445;
@@ -104,7 +104,7 @@ export interface PortraitConfig {
 }
 
 const homeConfig: PortraitConfig = {
-  src: "/yashas-about-transparent.png",
+  src: "/portraits/home.webp",
   width: IMG_W,
   height: IMG_H,
   attributes: POLYMATH,
@@ -117,24 +117,20 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
   const { src, maskSrc, width, height, attributes, id, label, hint } = config;
   const portraitMask = maskSrc ? `${EDGE_FADE}, url("${maskSrc}")` : EDGE_FADE;
   const canvasHeight = Math.round(CANVAS_W * height / width);
-  const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Start discipline portraits on entry; pre-trigger the below-fold home portrait.
-  const inView = useInView(stageRef, { once: true, amount: "some", margin: "0px 0px 160px 0px" });
   const isHome = config === homeConfig;
   const [imgReady, setImgReady] = useState(false);
   const [done, setDone] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const [rawFallback, setRawFallback] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [focused, setFocused] = useState(false);
 
-  const play = (!isHome || inView) && imgReady && !imageFailed;
+  const play = imgReady && !imageFailed;
   const active = hovered || pinned || focused;
 
   useEffect(() => { onActiveChange?.(active); }, [active, onActiveChange]);
@@ -206,7 +202,7 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
         finish();
       }
     };
-    // Never hide the actual image until a canvas frame has been drawn.
+    // The real photograph stays visible throughout the enhancement.
     const frame = window.requestAnimationFrame(next);
     const watchdog = window.setTimeout(() => { window.clearTimeout(timer); finish(); }, 2000);
     return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); window.clearTimeout(watchdog); };
@@ -227,7 +223,6 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
       />
 
       <motion.div
-        ref={stageRef}
         id={id}
         className="about-photo-stage polymath-stage relative z-10 w-full max-w-[520px]"
         style={{ overflow: "visible", transformOrigin: "center center" }}
@@ -276,24 +271,19 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
               ...(maskSrc ? { maskSize: "100% 100%", maskRepeat: "no-repeat" } : {}),
             }}
           >
-          <Image
+          <img
             ref={setImg}
             src={src}
             alt="Yashas M N"
             width={width}
             height={height}
-            sizes="(min-width: 1024px) 520px, 90vw"
-            loading={isHome ? "lazy" : "eager"}
+            loading="eager"
             fetchPriority={isHome ? "auto" : "high"}
+            decoding="async"
             onLoad={() => setImgReady(true)}
-            onError={() => {
-              // Optimizer could not fetch a remote image: retry once with the original file.
-              if (src.startsWith("https://") && !rawFallback) { setRawFallback(true); return; }
-              setImageFailed(true); setAnimating(false); setDone(true);
-            }}
-            unoptimized={rawFallback}
-            className="h-auto w-full object-contain"
-            style={{ opacity: imageFailed || animating ? 0 : 1, transition: animating ? "none" : "opacity 0.3s ease" }}
+            onError={() => { setImageFailed(true); setAnimating(false); setDone(true); }}
+            className="block h-auto w-full object-contain"
+            style={{ visibility: imageFailed ? "hidden" : "visible" }}
           />
 
           {imageFailed && <div role="status" className="absolute inset-0 grid place-items-center px-8 text-center text-sm text-[#b3a6cb]">Portrait unavailable. The profile is still accessible.</div>}
@@ -304,7 +294,8 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
               width={CANVAS_W}
               height={canvasHeight}
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              style={{ opacity: animating ? 1 : 0 }}
               initial={{ clipPath: "inset(0 0 100% 0)" }}
               animate={animating ? { clipPath: "inset(0 0 0% 0)" } : undefined}
               transition={{ duration: 1.1, ease: "linear" }}

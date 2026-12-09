@@ -7,7 +7,7 @@ import PolymathPortrait, { type PortraitConfig } from "@/components/home/Polymat
 import ScrambleText from "@/components/home/ScrambleText";
 
 const portrait: PortraitConfig = {
-  src: "https://v3b.fal.media/files/b/0ab57f67/jzROFeJE0RqI1F5UQEQIT_tribal_warrior_with_feather_headdress_and_spear.png",
+  src: "/portraits/cinema.webp",
   width: 1086,
   height: 1448,
   id: "cinema-portrait",
