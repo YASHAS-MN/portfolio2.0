@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import MusicIntro from "@/components/music/MusicIntro";
+import FluteRecordings from "@/components/music/FluteRecordings";
 
 export const metadata: Metadata = {
   title: "Music — Yashas M N",
@@ -10,6 +11,7 @@ export default function Page() {
   return (
     <main className="min-h-screen">
       <MusicIntro />
+      <FluteRecordings />
     </main>
   );
 }

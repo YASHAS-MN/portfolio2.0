@@ -122,15 +122,19 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const inView = useInView(stageRef, { once: true, amount: 0.3 });
+  // Start discipline portraits on entry; pre-trigger the below-fold home portrait.
+  const inView = useInView(stageRef, { once: true, amount: "some", margin: "0px 0px 160px 0px" });
+  const isHome = config === homeConfig;
   const [imgReady, setImgReady] = useState(false);
   const [done, setDone] = useState(false);
+  const [animating, setAnimating] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [focused, setFocused] = useState(false);
 
-  const play = inView && imgReady;
-  const active = done && (hovered || pinned || focused);
+  const play = (!isHome || inView) && imgReady && !imageFailed;
+  const active = hovered || pinned || focused;
 
   useEffect(() => { onActiveChange?.(active); }, [active, onActiveChange]);
   useEffect(() => () => { if (leaveTimer.current !== null) clearTimeout(leaveTimer.current); }, []);
@@ -142,19 +146,28 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
 
   // Pixelated print-in: draw the image at rising resolutions into a canvas overlay.
   useEffect(() => {
-    if (!play) return;
+    if (!play || done) return;
+    const finish = () => { setAnimating(false); setDone(true); };
     const canvas = canvasRef.current;
     const img = imgRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !img || !ctx) return;
+    if (!canvas || !img || !ctx) {
+      const id = window.setTimeout(finish, 0);
+      return () => window.clearTimeout(id);
+    }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const id = window.setTimeout(() => setDone(true), 0);
+      const id = window.setTimeout(finish, 0);
       return () => window.clearTimeout(id);
     }
 
     const off = document.createElement("canvas");
-    const octx = off.getContext("2d")!;
+    const octx = off.getContext("2d");
+    if (!octx) {
+      const id = window.setTimeout(finish, 0);
+      return () => window.clearTimeout(id);
+    }
+    const bufferContext = octx;
     const widths = [10, 16, 26, 42, 70, 120, 200, 340, CANVAS_W];
     let i = 0;
     let timer = 0;
@@ -163,8 +176,8 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
       const h = Math.max(2, Math.round((w * height) / width));
       off.width = w;
       off.height = h;
-      octx.imageSmoothingEnabled = true;
-      octx.drawImage(img, 0, 0, w, h);
+      bufferContext.imageSmoothingEnabled = true;
+      bufferContext.drawImage(img, 0, 0, w, h);
       ctx.clearRect(0, 0, CANVAS_W, canvasHeight);
       ctx.imageSmoothingEnabled = w >= CANVAS_W;
       ctx.drawImage(off, 0, 0, w, h, 0, 0, CANVAS_W, canvasHeight);
@@ -183,13 +196,20 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
     };
 
     const next = () => {
-      draw(widths[i]);
-      i += 1;
-      timer = window.setTimeout(i < widths.length ? next : () => setDone(true), i < widths.length ? 115 : 180);
+      try {
+        draw(widths[i]);
+        if (i === 0) setAnimating(true);
+        i += 1;
+        timer = window.setTimeout(i < widths.length ? next : finish, i < widths.length ? 115 : 180);
+      } catch {
+        finish();
+      }
     };
-    next();
-    return () => window.clearTimeout(timer);
-  }, [play, width, height, canvasHeight]);
+    // Never hide the actual image until a canvas frame has been drawn.
+    const frame = window.requestAnimationFrame(next);
+    const watchdog = window.setTimeout(() => { window.clearTimeout(timer); finish(); }, 2000);
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); window.clearTimeout(watchdog); };
+  }, [play, done, width, height, canvasHeight]);
 
   const setImg = (el: HTMLImageElement | null) => {
     imgRef.current = el;
@@ -263,10 +283,15 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
             width={width}
             height={height}
             sizes="(min-width: 1024px) 520px, 90vw"
+            loading={isHome ? "lazy" : "eager"}
+            fetchPriority={isHome ? "auto" : "high"}
             onLoad={() => setImgReady(true)}
+            onError={() => { setImageFailed(true); setAnimating(false); setDone(true); }}
             className="h-auto w-full object-contain"
-            style={{ opacity: done ? 1 : 0, transition: "opacity 0.5s ease" }}
+            style={{ opacity: imageFailed || animating ? 0 : 1, transition: animating ? "none" : "opacity 0.3s ease" }}
           />
+
+          {imageFailed && <div role="status" className="absolute inset-0 grid place-items-center px-8 text-center text-sm text-[#b3a6cb]">Portrait unavailable. The profile is still accessible.</div>}
 
           {!done && (
             <motion.canvas
@@ -276,12 +301,12 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
               aria-hidden="true"
               className="absolute inset-0 h-full w-full"
               initial={{ clipPath: "inset(0 0 100% 0)" }}
-              animate={play ? { clipPath: "inset(0 0 0% 0)" } : undefined}
+              animate={animating ? { clipPath: "inset(0 0 0% 0)" } : undefined}
               transition={{ duration: 1.1, ease: "linear" }}
             />
           )}
 
-          {play && !done && (
+          {animating && !done && (
             <motion.div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 z-20 h-[2px]"
@@ -345,7 +370,7 @@ export default function PolymathPortrait({ onActiveChange, config = homeConfig }
 
       <p
         className="relative z-10 mt-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#8f83a3] transition-opacity duration-300 lg:text-right"
-        style={{ opacity: done && !active ? 1 : 0 }}
+        style={{ opacity: !animating && !active ? 1 : 0 }}
         aria-hidden="true"
       >
         <span className="pointer-coarse:hidden">hover</span>
