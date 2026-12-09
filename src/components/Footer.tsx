@@ -44,10 +44,10 @@ export default function Footer() {
           variants={blurReveal} transition={{ duration: 0.4 }}
           className="eyebrow" aria-hidden="true"
         >
-          {"// 03 - contact"}
+          Contact
         </motion.p>
 
-        {/* Terminal heading */}
+        {/* Heading */}
         <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }}
           variants={blurReveal} transition={{ duration: 0.4, delay: 0.06 }}
@@ -63,13 +63,11 @@ export default function Footer() {
               color: "#ede9f5",
             }}
           >
-            <span className="text-[#8b5cf6]">yashas@portfolio</span>
-            <span className="text-[#8f83a3]"> ~ % </span>
             <span style={{
-              background: "linear-gradient(90deg, #8b5cf6, #4f46e5)",
+              background: "linear-gradient(90deg, #a78bfa, #6366f1)",
               WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
             }}>
-              let&#39;s talk
+              Let&#39;s talk
             </span>
           </h2>
         </motion.div>
@@ -141,7 +139,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 border-t border-[rgba(139,92,246,0.08)]">
           <span className="font-mono text-xs text-[#8f83a3]/40">&copy; 2026 Yashas M N. Built with Next.js</span>
-          <span className="font-mono text-xs text-[#8f83a3]/25">{"> "}exit 0</span>
+          <span className="text-xs text-[#8f83a3]/60">Bengaluru, India</span>
         </div>
       </div>
     </footer>

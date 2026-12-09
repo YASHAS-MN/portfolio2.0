@@ -66,7 +66,7 @@ export default function ArtworkGallery() {
       <div className="site-container">
         <div className={s.header}>
           <div>
-            <p className="eyebrow">// 01 — Selected works</p>
+            <p className="eyebrow">Selected works</p>
             <h2 id="artwork-heading" className="section-heading"><ScrambleText text="The Infinite Gallery" play duration={900} /></h2>
             <p className={s.intro}>A collection of things imagined, observed and drawn by hand.</p>
           </div>
@@ -154,7 +154,7 @@ export default function ArtworkGallery() {
         </div>
       ) : (
         <div className="site-container">
-          <div className={s.archiveHeader}><p className="eyebrow">// Artwork index</p><select aria-label="Filter artworks" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All collections</option>{halls.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div>
+          <div className={s.archiveHeader}><p className="eyebrow">Artwork index</p><select aria-label="Filter artworks" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All collections</option>{halls.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div>
           <div className={s.archive}>
             {visible.map(work => <button key={work.id} type="button" onClick={() => open(work)}><span className={s.archiveImage}><img src={artworkImage(work)} alt={work.title + " — artwork photograph"} loading="lazy" decoding="async"/></span><span className={s.archiveLabel}><small>{fmt(indexOf(work) + 1)}</small><strong>{work.title}</strong><span>↗</span></span></button>)}
           </div>
@@ -162,7 +162,7 @@ export default function ArtworkGallery() {
       )}
       <dialog ref={dialog} className={s.dialog} aria-label={selected?.title ?? "Artwork viewer"} onClose={() => { setSelected(null); setZoom(false); }} onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }} onKeyDown={e => { if (e.key === "ArrowLeft") nextPhoto(-1); if (e.key === "ArrowRight") nextPhoto(1); }}>
         {selected && <div className={s.detail}>
-          <header><div><p className="eyebrow">// Artwork {fmt(indexOf(selected) + 1)}</p><h3>{selected.title}</h3></div><button className={s.close} type="button" aria-label="Close artwork" autoFocus onClick={() => dialog.current?.close()}>×</button></header>
+          <header><div><p className="eyebrow">Artwork {fmt(indexOf(selected) + 1)}</p><h3>{selected.title}</h3></div><button className={s.close} type="button" aria-label="Close artwork" autoFocus onClick={() => dialog.current?.close()}>×</button></header>
           <div className={s.detailControls}><span>{fmt(photo + 1)} / {fmt(selected.photos.length)}</span><button type="button" className="about-action-btn about-action-btn-secondary" aria-pressed={zoom} onClick={() => setZoom(v => !v)}>{zoom ? "Fit image" : "Magnify +"}</button></div>
           <div ref={viewer} className={s.viewer + (zoom ? " " + s.zoom : "")}><img key={selected.id + photo} src={artworkImage(selected, photo, "detail")} alt={selected.title + " — photograph " + (photo + 1)} decoding="async"/></div>
           {selected.photos.length > 1 && <div className={s.photos}><button type="button" onClick={() => nextPhoto(-1)} aria-label="Previous photograph">←</button>{selected.photos.map((_, i) => <button type="button" key={i} aria-label={"View photograph " + (i + 1)} aria-pressed={photo === i} onClick={() => { setPhoto(i); setZoom(false); }}><img src={artworkImage(selected, i)} alt="" loading="lazy"/></button>)}<button type="button" onClick={() => nextPhoto(1)} aria-label="Next photograph">→</button></div>}

@@ -8,7 +8,7 @@ export default function DisciplinePage({ title, engineering = false }: { title: 
         <Link href="/#polymath" className="btn-secondary mb-10">
           ← Return to the Polymath
         </Link>
-        <p className="eyebrow">// The Polymath</p>
+        <p className="eyebrow">The Polymath</p>
         <h1 className="section-heading">{title}</h1>
         {engineering ? (
           <div className="flex flex-wrap gap-4">

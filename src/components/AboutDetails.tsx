@@ -129,7 +129,7 @@ export default function AboutDetails() {
 
       <div className="site-container relative">
         <motion.p initial="hidden" whileInView="visible" viewport={{ once:true }} variants={blurReveal} transition={{ duration:0.4 }} className="eyebrow" aria-hidden="true">
-          {"// about - background"}
+          Background
         </motion.p>
         <motion.h2 id="about-details-heading" initial="hidden" whileInView="visible" viewport={{ once:true }} variants={blurReveal} transition={{ duration:0.4, delay:0.06 }} className="section-heading">
           Background

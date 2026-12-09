@@ -31,7 +31,7 @@ export default function ProjectsSection() {
           variants={blurReveal} transition={{ duration: 0.4 }}
           className="eyebrow" aria-hidden="true"
         >
-          {"// 02 - projects"}
+          Projects
         </motion.p>
 
         <motion.h2

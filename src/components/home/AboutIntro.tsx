@@ -104,7 +104,7 @@ export default function AboutIntro() {
       <div className="site-container relative">
         <div ref={headRef}>
           <p className="eyebrow" aria-hidden="true">
-            <ScrambleText text="// 00 - about" play={headInView} duration={600} />
+            <ScrambleText text="Introduction" play={headInView} duration={600} />
           </p>
           <h2 id="about-heading" className="section-heading">
             <ScrambleText text="About Me" play={headInView} duration={900} />

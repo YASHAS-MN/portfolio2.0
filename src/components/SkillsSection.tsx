@@ -119,7 +119,7 @@ export default function SkillsSection() {
 
       <div className="site-container relative z-10">
         <motion.p initial="hidden" whileInView="visible" viewport={{ once:true }} variants={blurReveal} transition={{ duration:0.4 }} className="eyebrow" aria-hidden="true">
-          {"// 01 - skills"}
+          Skills
         </motion.p>
         <motion.h2 id="skills-heading" initial="hidden" whileInView="visible" viewport={{ once:true }} variants={blurReveal} transition={{ duration:0.4, delay:0.06 }} className="section-heading">
           Tech Stack

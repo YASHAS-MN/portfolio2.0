@@ -158,9 +158,9 @@ p, li, a, td, th, label, input, textarea, select, button {
    Typography
 ───────────────────────────────────────────── */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em;
-  color: #8b5cf6; margin-bottom: 12px;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.01em;
+  color: #a78bfa; margin-bottom: 14px;
 }
 .section-heading {
   font-family: var(--font-display);
@@ -174,8 +174,8 @@ p, li, a, td, th, label, input, textarea, select, button {
 }
 
 .about-copy {
-  text-align: justify;
-  text-justify: inter-word;
+  text-align: left;
+  max-width: 62ch;
 }
 
 .info-modal {

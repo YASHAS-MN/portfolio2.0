@@ -20,7 +20,7 @@ export default function GamingRecords() {
   return <section id="gaming-records" className={s.section+" section-padding scroll-mt-24"} aria-labelledby="gaming-records-heading">
     <div className="site-container">
       <header className={s.header}>
-        <div><p className="eyebrow">// 01 — Player log</p><h2 id="gaming-records-heading" className="section-heading"><ScrambleText text="Personal Milestones" play duration={850}/></h2><p className={s.intro}>Different games, different challenges. A record of the milestones I reached playing for myself.</p></div>
+        <div><p className="eyebrow">Player log</p><h2 id="gaming-records-heading" className="section-heading"><ScrambleText text="Personal Milestones" play duration={850}/></h2><p className={s.intro}>Different games, different challenges. A record of the milestones I reached playing for myself.</p></div>
         <span className={s.count}><strong>08</strong> GAMES / PERSONAL RECORDS</span>
       </header>
       <article className={s.feature}>

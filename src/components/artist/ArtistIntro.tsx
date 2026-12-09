@@ -41,7 +41,7 @@ export default function ArtistIntro() {
       </AnimatePresence>
       <div className="site-container relative">
         <Link href="/#polymath" className="eyebrow inline-block mb-8">← Return to the Polymath</Link>
-        <p className="eyebrow">// 02 — The Polymath</p>
+        <p className="eyebrow">The Polymath</p>
         <h1 id="artist-heading" className="section-heading"><ScrambleText text="Artist" play duration={900} /></h1>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,0.95fr)] xl:gap-20">
           <div className="relative flex min-w-0 justify-center lg:justify-end" style={{ zIndex: active ? 41 : 1 }}>

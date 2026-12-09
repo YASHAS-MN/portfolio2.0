@@ -69,7 +69,7 @@ export default function Filmography() {
     <section id="filmography" className={s.section + " section-padding scroll-mt-24"} aria-labelledby="filmography-heading">
       <div className="site-container">
         <header className={s.header}>
-          <div><p className="eyebrow">// 01 — On screen & on stage</p><h2 className="section-heading" id="filmography-heading"><ScrambleText text="Filmography" play duration={850}/></h2></div>
+          <div><p className="eyebrow">On screen & on stage</p><h2 className="section-heading" id="filmography-heading"><ScrambleText text="Filmography" play duration={850}/></h2></div>
           <p>Five productions. Different forms of storytelling.</p>
         </header>
         <div className={s.toolbar}>
@@ -117,15 +117,15 @@ export default function Filmography() {
         <div className={s.details}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={current.id} className={s.detailsInner} initial={reduced ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .2 }}>
-              <div><p className="eyebrow">// Behind the production</p><p className={s.note}>{current.productionNote}</p><a href={watchUrl(current)} target="_blank" rel="noopener noreferrer" className={s.source}>Open original video <ArrowUpRight size={14}/></a></div>
-              <div><p className="eyebrow">// Credits</p><dl className={s.credits}>{current.credits.map(credit => <div key={credit.role}><dt>{credit.role}</dt><dd>{credit.name}</dd></div>)}</dl></div>
+              <div><p className="eyebrow">Behind the production</p><p className={s.note}>{current.productionNote}</p><a href={watchUrl(current)} target="_blank" rel="noopener noreferrer" className={s.source}>Open original video <ArrowUpRight size={14}/></a></div>
+              <div><p className="eyebrow">Credits</p><dl className={s.credits}>{current.credits.map(credit => <div key={credit.role}><dt>{credit.role}</dt><dd>{credit.name}</dd></div>)}</dl></div>
             </motion.div>
           </AnimatePresence>
         </div>
       </div>
       <dialog ref={dialog} className={s.dialog} aria-label={watching ? "Watch " + watching.title : "Video player"} onClose={() => setWatching(null)} onClick={event => { if (event.target === event.currentTarget) close(); }}>
         {watching && <div className={s.player}>
-          <header><div><p className="eyebrow">// Now showing</p><h3>{watching.title}</h3></div><button type="button" className={s.arrow} onClick={close} aria-label="Close player" autoFocus><X size={22}/></button></header>
+          <header><div><p className="eyebrow">Now showing</p><h3>{watching.title}</h3></div><button type="button" className={s.arrow} onClick={close} aria-label="Close player" autoFocus><X size={22}/></button></header>
           <div className={s.videoArea}><iframe key={watching.id} src={embedUrl(watching)} title={watching.title + " video player"} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
           <footer><span>{watching.kind} · {dateLabel(watching.date)}</span><a href={watchUrl(watching)} target="_blank" rel="noopener noreferrer">Open in {watching.video.provider === "youtube" ? "YouTube" : "Google Drive"} <ArrowUpRight size={14}/></a></footer>
         </div>}
